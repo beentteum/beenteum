@@ -9,6 +9,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -31,12 +33,16 @@ public class SecurityConfig {
 
     /**
      * 인증 없이 접근 가능한 경로.
-     * - /api/auth/** : 로그인/회원가입/토큰 재발급 등 (auth 도메인)
+     * - 인증/가입/중복확인 endpoints: 비회원 접근
      * - /error       : Spring Boot 기본 에러 경로. 막으면 404/500 이 401 로 가려진다.
      * 비로그인 조회 API(예: 카페 목록)가 확정되면 여기에 추가한다.
      */
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/api/auth/**",
+            "/api/auth/signup",
+            "/api/auth/login",
+            "/api/auth/admin/login",
+            "/api/auth/email-availability",
+            "/api/auth/nickname-availability",
             "/error",
     };
 
@@ -71,6 +77,11 @@ public class SecurityConfig {
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     @Bean

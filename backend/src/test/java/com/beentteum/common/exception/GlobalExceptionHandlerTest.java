@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
@@ -88,6 +89,15 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void 데이터베이스_오류는_500_ProblemDetail을_반환한다() throws Exception {
+        mockMvc.perform(get("/test/database-error"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.code").value("INTERNAL_SERVER_ERROR"));
+    }
+
     // 405: 지원하지 않는 HTTP 메서드
     @Test
     void 지원하지_않는_HTTP_메서드는_405를_반환한다()
@@ -121,6 +131,11 @@ class GlobalExceptionHandlerTest {
         public String notFound() {
             throw new BusinessException(
                     ErrorCode.RESOURCE_NOT_FOUND);
+        }
+
+        @GetMapping("/test/database-error")
+        public String databaseError() {
+            throw new DataAccessResourceFailureException("test failure");
         }
 
         @PostMapping("/test/validation")
