@@ -52,7 +52,11 @@ dependencies {
 
 val cafeSearchPostgisTask = "cafeSearchPostgisTest"
 
-tasks.withType<Test>().matching { it.name != cafeSearchPostgisTask }.configureEach {
+val cafeComparisonPostgisTask = "cafeComparisonPostgisTest"
+
+tasks.withType<Test>().matching {
+    it.name != cafeSearchPostgisTask && it.name != cafeComparisonPostgisTask
+}.configureEach {
     useJUnitPlatform {
         excludeTags("db")
     }
@@ -64,6 +68,20 @@ tasks.register<Test>(cafeSearchPostgisTask) {
     classpath = sourceSets["test"].runtimeClasspath
     filter {
         includeTestsMatching("com.beentteum.cafe.repository.CafeSearchPostgisTest")
+    }
+    useJUnitPlatform {
+        includeTags("db")
+    }
+    outputs.upToDateWhen { false }
+}
+
+tasks.register<Test>(cafeComparisonPostgisTask) {
+    description = "Runs cafe comparison integration tests against a dedicated PostgreSQL/PostGIS database."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    filter {
+        includeTestsMatching("com.beentteum.cafe.repository.CafeComparisonPostgisTest")
     }
     useJUnitPlatform {
         includeTags("db")
