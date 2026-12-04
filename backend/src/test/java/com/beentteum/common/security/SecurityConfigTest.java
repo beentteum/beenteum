@@ -40,16 +40,23 @@ class SecurityConfigTest {
 
     @Test
     void 공개_경로는_토큰_없이_접근_가능하고_principal은_null() throws Exception {
-        mockMvc.perform(get("/api/auth/test"))
+        mockMvc.perform(get("/api/auth/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("user=null"));
     }
 
     @Test
     void 공개_경로에서도_토큰이_있으면_userId가_주입된다() throws Exception {
-        mockMvc.perform(get("/api/auth/test").header("Authorization", bearer("7", Role.USER)))
+        mockMvc.perform(get("/api/auth/login").header("Authorization", bearer("7", Role.USER)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("user=7"));
+    }
+
+    @Test
+    void 인증_회원정보_경로는_토큰_없이_접근할_수_없다() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
     }
 
     @Test
@@ -105,7 +112,7 @@ class SecurityConfigTest {
     void 공개_경로에서는_만료된_토큰도_비회원처럼_통과한다() throws Exception {
         String expired = new JwtTokenProvider(new JwtProperties(jwtProperties.secret(), Duration.ofSeconds(-1)))
                 .createAccessToken("7", Role.USER);
-        mockMvc.perform(get("/api/auth/test").header("Authorization", "Bearer " + expired))
+        mockMvc.perform(get("/api/auth/login").header("Authorization", "Bearer " + expired))
                 .andExpect(status().isOk())
                 .andExpect(content().string("user=null"));
     }
@@ -143,7 +150,7 @@ class SecurityConfigTest {
     static class TestEndpoints {
         @RestController
         static class Endpoints {
-            @GetMapping("/api/auth/test")
+            @GetMapping("/api/auth/login")
             String publicEndpoint(@AuthenticationPrincipal String userId) {
                 return "user=" + userId;
             }

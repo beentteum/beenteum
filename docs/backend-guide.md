@@ -156,7 +156,7 @@ SDD 기준 용도와 구현 위치:
 
 | 만들 것 | 위치 | URL |
 |---------|------|-----|
-| 로그인/회원가입 API | `auth.controller`, `auth.service` | `/api/auth/...` (공개) |
+| 인증 API | `auth.controller`, `auth.service` | `/api/auth/signup`, `/login`, `/admin/login`, `/me` |
 | 카페 조회 API | `cafe.controller`, `cafe.service`, `cafe.repository` | `/api/cafes/...` |
 | 혼잡도 제보 | `report.*` | `/api/reports/...` |
 | 즐겨찾기 | `favorite.*` | `/api/favorites/...` |

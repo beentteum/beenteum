@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 /**
  * JWT 생성/검증 담당.
  * <p>
- * - subject: 사용자 식별자(userId). 타입은 User 테이블 확정 전이라 문자열로 둔다.
+ * - subject: 사용자 식별자(userId)를 문자열로 저장한다.
  * - role claim: {@link Role} 이름(USER/ADMIN)
  * <p>
  * 검증은 서명 + 만료(exp)만 확인하며 DB 를 조회하지 않는다(Stateless).
@@ -38,7 +38,7 @@ public class JwtTokenProvider {
 
     /**
      * Access Token 생성.
-     * TODO(auth): 로그인 API 구현 시, DB 에서 사용자 확인 후 이 메서드로 토큰을 발급한다.
+     * 로그인 API 에서 DB 사용자와 권한을 확인한 뒤 Access Token 을 발급한다.
      */
     public String createAccessToken(String userId, Role role) {
         Instant now = Instant.now();

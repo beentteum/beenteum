@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -41,6 +42,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity
                 .status(errorCode.getStatus())
                 .body(problem);
+    }
+
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<ProblemDetail> handleDataAccessException(DataAccessException exception) {
+        ErrorCode errorCode = ErrorCode.INTERNAL_SERVER_ERROR;
+        log.error("데이터베이스 요청 처리 중 서버 오류가 발생했습니다.", exception);
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                errorCode.getStatus(),
+                errorCode.getMessage()
+        );
+        problem.setProperty("code", errorCode.getCode());
+
+        return ResponseEntity.status(errorCode.getStatus()).body(problem);
     }
 
     // 입력값 검증 실패: 400

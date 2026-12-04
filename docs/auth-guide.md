@@ -13,8 +13,8 @@ JWT 인증, USER / ADMIN 권한, 비회원 접근 규칙을 정리한다.
 | 회원 | JWT (`role: USER`) | `ROLE_USER` | 공개 경로 + 인증 경로 |
 | 관리자 | JWT (`role: ADMIN`) | `ROLE_ADMIN` | 공개 경로 + 인증 경로 + `/api/admin/**` |
 
-- 회원 로그인과 관리자 로그인은 화면만 다르고, Backend 는 같은 JWT 구조를 쓴다. 차이는 토큰의 `role` 값뿐이다.
-- 관리자 로그인 API 에서 `ADMIN` 이 아닌 계정은 로그인을 거부하도록 auth 구현 시 처리한다.
+- 회원 로그인과 관리자 로그인은 같은 JWT 구조를 사용한다. 관리자 로그인 API 는 DB 의 `ADMIN` 권한을 확인하고 USER 계정은 거부한다.
+- User PK 는 `users.user_id`의 BIGINT이며 JWT subject 에 문자열로 저장한다.
 
 ## 2. 경로별 접근 규칙
 
@@ -22,9 +22,31 @@ JWT 인증, USER / ADMIN 권한, 비회원 접근 규칙을 정리한다.
 
 | 경로 | 접근 | 설정 위치 |
 |------|------|-----------|
-| `/api/auth/**`, `/error` | 누구나 (토큰 불필요) | `PUBLIC_ENDPOINTS` |
+| `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/admin/login` | 누구나 | `PUBLIC_ENDPOINTS` |
+| `GET /api/auth/email-availability`, `GET /api/auth/nickname-availability` | 누구나 | `PUBLIC_ENDPOINTS` |
+| `GET /api/auth/me` | 로그인 사용자 | `anyRequest().authenticated()` |
+| `/error` | 누구나 | `PUBLIC_ENDPOINTS` |
 | `/api/admin/**` | `ADMIN` 만 | `ADMIN_ENDPOINTS` |
 | 그 외 모든 경로 | 로그인 사용자 (`USER`, `ADMIN`) | `anyRequest().authenticated()` |
+
+## 3. 인증 API
+
+성공 응답은 `ApiResponse`의 `{ "message": "...", "data": ... }` 구조를 사용한다. 오류는 기존 `ProblemDetail`과 `code`를 사용한다.
+
+| Method / Path | Request | 성공 |
+|---|---|---|
+| `POST /api/auth/signup` | `{email,password,nickname,phoneNumber,consents:[{code,version,accepted}]}` | 201, 사용자 정보. 비밀번호 확인값은 보내지 않는다. |
+| `POST /api/auth/login` | `{email,password}` | 200, `{accessToken,tokenType,expiresIn,user}` |
+| `POST /api/auth/admin/login` | `{email,password}` | 200, 관리자 JWT. USER 계정은 403 |
+| `GET /api/auth/me` | `Authorization: Bearer <JWT>` | 200, 비밀번호를 제외한 사용자 정보 |
+| `GET /api/auth/email-availability?email=...` | 이메일 query | 200, `{available:boolean}` |
+| `GET /api/auth/nickname-availability?nickname=...` | 닉네임 query | 200, `{available:boolean}` |
+
+- 가입 시 이메일/닉네임 중복을 다시 검증하고 BCrypt 해시, USER 권한, ACTIVE 상태로 저장한다.
+- 약관 버전은 현재 `1.0`이다. 필수 약관(`age`, `service`, `privacy`, `location`) 동의를 서버에서도 확인하며 선택 여부와 동의 시각도 저장한다.
+- 전화번호는 정규화해 저장하지만 휴대폰 인증이 완료된 것으로 표시하지 않는다. `phone_verified_at`은 NULL이다.
+- `users`의 profile columns와 `user_terms_consents`는 `V2__add_auth_profile_and_consents.sql`에서 추가한다. 기존 행은 닉네임/전화번호가 NULL인 상태로 유지된다.
+- 이메일/비밀번호 오류는 동일한 401 응답을 사용한다. 중복은 409, 입력/동의 검증 실패는 400, 비활성 계정 또는 관리자 권한 부족은 403이다.
 
 ### 비회원 조회 API (확정 필요)
 
@@ -41,7 +63,7 @@ JWT 인증, USER / ADMIN 권한, 비회원 접근 규칙을 정리한다.
 - 공개 경로에서도 토큰이 있으면 JWT 필터가 인증 정보를 넣는다. 그래서 같은 API 안에서 "로그인 사용자면 즐겨찾기 여부 표시" 같은 분기가 가능하다 (`@AuthenticationPrincipal String userId` 가 비회원이면 `null`).
 - 제보, 즐겨찾기, QR 인증, 마이페이지는 회원 전용이므로 공개 경로에 넣지 않는다.
 
-## 3. JWT 인증 흐름
+## 4. JWT 인증 흐름
 
 ```text
 요청 ─▶ JwtAuthenticationFilter ─▶ AuthorizationFilter(경로 권한 검사) ─▶ Controller
@@ -71,7 +93,7 @@ JWT 인증, USER / ADMIN 권한, 비회원 접근 규칙을 정리한다.
 - 검증 시 DB 를 조회하지 않는다(Stateless). 탈퇴/정지 사용자 즉시 차단이 필요하면 추후 검토.
 - Refresh Token 은 아직 없다. 필요하면 auth 기능 개발 시 추가한다.
 
-## 4. Authorization Header 사용법
+## 5. Authorization Header 사용법
 
 ```http
 GET /api/favorites HTTP/1.1
@@ -96,18 +118,16 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiIs...
 ```
 
 - Frontend 는 `EXPIRED_TOKEN` 이면 재로그인, `ACCESS_DENIED` 면 권한 안내를 하면 된다.
-- 공개 경로(`/api/auth/**` 등)에서는 만료·위조 토큰을 보내도 오류 없이 비회원처럼 처리한다.
+- 공개 경로에서는 만료·위조 토큰을 보내도 오류 없이 비회원처럼 처리한다.
 - 구현: `SecurityErrorHandler`(응답 작성), `JwtAuthenticationFilter`(실패 원인 전달)
 
-Frontend (Axios 예시):
+Frontend 는 로그인 성공 후 access token과 안전한 사용자 요약을 `sessionStorage`에 저장하고 Axios 요청마다 `Authorization: Bearer` 헤더를 추가한다. 탭을 닫으면 세션이 제거된다.
 
 ```js
-axios.get(`${API_BASE_URL}/api/favorites`, {
-  headers: { Authorization: `Bearer ${accessToken}` },
-});
+apiClient.get('/api/favorites');
 ```
 
-## 5. Backend 에서 로그인 사용자 사용하기
+## 6. Backend 에서 로그인 사용자 사용하기
 
 ```java
 @GetMapping("/api/favorites")
@@ -116,7 +136,7 @@ public List<FavoriteResponse> myFavorites(@AuthenticationPrincipal String userId
 }
 ```
 
-- `userId` 타입은 User 테이블 확정 전이라 `String`. PK 타입이 정해지면 변환해서 사용한다.
+- JWT principal 은 문자열 user ID이며 DB 조회 시 BIGINT로 변환한다.
 - 메서드 단위 권한이 필요하면 `@EnableMethodSecurity` 를 추가하고 `@PreAuthorize("hasRole('ADMIN')")` 를 사용한다 (현재 미사용).
 
 ### JWT 와 visitToken 은 다르다
@@ -131,14 +151,16 @@ public List<FavoriteResponse> myFavorites(@AuthenticationPrincipal String userId
 
 제보 API 는 JWT(회원 로그인) + visitToken 을 둘 다 확인해야 한다. visitToken 은 JWT 와 별개로 `fieldauth` 기능에서 구현한다.
 
-## 6. 남은 작업 (다른 담당자 결과 필요)
+## 7. 후속 인증 작업
 
-401/403 응답 규격 연동은 완료했다.
+기본 이메일 가입/로그인, 관리자 로그인, 사용자 조회 및 중복 확인을 구현했다. 다음 기능은 provider 계약 또는 별도 제품 요구사항이 확정된 뒤 진행한다.
 
-| 작업 | 필요한 결과 | 연결 위치 |
-|------|-------------|-----------|
-| 로그인 / 회원가입 / 관리자 로그인 API | DB: User 테이블, 권한 컬럼 | `auth` 패키지, `JwtTokenProvider.createAccessToken` |
-| 비밀번호 암호화 | DB: User 테이블 | 로그인 구현 시 `PasswordEncoder` Bean (BCrypt) 추가 |
-| `Role` 값 일치 | DB: 권한 컬럼 값 | `Role.java` TODO |
-| 비회원 조회 경로 공개 | API 규격: 카페 조회 URL | `SecurityConfig.PUBLIC_ENDPOINTS` |
-| 토큰 저장 위치 / 401 시 재로그인 흐름 | Frontend 합의 | - |
+| 작업 | 현재 상태 |
+|------|-----------|
+| 카카오/Google OAuth | Provider callback, 계정 연결 및 코드 교환 API 미구현 |
+| 휴대폰 인증 | 번호는 미인증 상태로 저장. SMS provider 연동 없음 |
+| 이메일 인증 / 비밀번호 재설정 | 미구현 |
+| 가맹점 가입 / 사업자 인증 및 파일 업로드 | 미구현 |
+| 회원가입 100P 지급 | 포인트 원장/API가 없어 미구현 |
+| Refresh token / 자동 재인증 | 미구현. Access token 만료 후 재로그인 필요 |
+| 정지 계정의 모든 보호 API 즉시 차단 | JWT 필터는 DB를 조회하지 않음. `/api/auth/me`에서만 계정 상태를 재확인 |
