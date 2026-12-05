@@ -8,6 +8,7 @@ import TermsAgreementPage from './features/auth/pages/TermsAgreementPage'
 import UserSignupPage from './features/auth/pages/UserSignupPage'
 import PartnerSignupPage from './features/auth/pages/PartnerSignupPage'
 import SignupCompletePage from './features/auth/pages/SignupCompletePage'
+import QrAuthPage from './features/fieldauth/pages/QrAuthPage'
 
 function HomePage() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/signup/partner" element={<PartnerSignupPage />} />
           <Route path="/signup/complete" element={<SignupCompletePage />} />
           <Route path="/cafes" element={<HomePage />} />
+          <Route path="/qr-auth" element={<QrAuthPage />} />
           <Route path="/favorites" element={<HomePage />} />
           <Route path="/customer-center" element={<HomePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
