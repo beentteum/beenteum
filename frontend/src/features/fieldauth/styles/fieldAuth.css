@@ -77,6 +77,7 @@
   pointer-events: none;
 }
 .qr-scanner__frame--off .qr-scanner__guide { display: none; }
+.qr-scanner__retry { height: 40px; font-size: 14px; }
 .qr-scanner__status { margin: 0; text-align: center; color: var(--mocha); font-size: 14px; line-height: 20px; }
 
 .qr-manual { display: flex; flex-direction: column; gap: 8px; }

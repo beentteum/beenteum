@@ -80,7 +80,10 @@ export default function QrAuthPage() {
 
   // 기본 카메라로 QR 을 찍고 들어온 경우 바로 인증 시작
   useEffect(() => {
-    if (initialToken) verify(initialToken)
+    if (!initialToken) return undefined
+    // effect 안에서 바로 setState 하지 않도록 다음 tick 에 실행 (StrictMode 이중 실행 시 cleanup 으로 1번만 실행)
+    const timer = setTimeout(() => verify(initialToken), 0)
+    return () => clearTimeout(timer)
   }, [initialToken, verify])
 
   // 이미 15분 안에 인증한 카페면 인증 완료 상태로 보여준다

@@ -21,6 +21,7 @@ import com.beentteum.common.security.Role;
 import com.beentteum.fieldauth.repository.FieldAuthRepository;
 import com.beentteum.fieldauth.repository.FieldAuthRepository.QrTarget;
 import com.beentteum.fieldauth.repository.FieldAuthRepository.SessionRow;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,6 +30,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -43,6 +45,14 @@ class FieldAuthControllerTest {
     @Autowired MockMvc mvc;
     @Autowired JwtTokenProvider jwtTokenProvider;
     @MockitoBean FieldAuthRepository repository;
+    // 테스트는 DB 에 접속하지 않으므로 트랜잭션 관리자도 Mock 으로 대체 (getTransaction → null, commit/rollback no-op)
+    @MockitoBean PlatformTransactionManager transactionManager;
+
+    @BeforeEach
+    void activeUser() {
+        when(repository.lockUserAndFindStatus(7L)).thenReturn(Optional.of("ACTIVE"));
+        when(repository.findUserStatus(7L)).thenReturn(Optional.of("ACTIVE"));
+    }
 
     @Test
     void 로그인하지_않으면_401() throws Exception {
@@ -60,7 +70,7 @@ class FieldAuthControllerTest {
                 .thenReturn(Optional.of(new QrTarget(10L, "빈틈카페", "ACTIVE", "ACTIVE", 30.0)));
         when(repository.findLatestReportAt(7L, 10L)).thenReturn(Optional.empty());
         when(repository.insertSession(eq(7L), eq(10L), eq("빈틈카페"), any(Instant.class)))
-                .thenAnswer(call -> new SessionRow(55L, 7L, 10L, "빈틈카페", "ACTIVE", call.getArgument(3), false));
+                .thenAnswer(call -> new SessionRow(55L, 7L, 10L, "빈틈카페", "ACTIVE", "ACTIVE", call.getArgument(3), false));
 
         mvc.perform(post(PATH).header("Authorization", bearer("7"))
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
@@ -108,6 +118,19 @@ class FieldAuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_QR_CODE"));
+    }
+
+    @Test
+    void 비활성_회원은_401() throws Exception {
+        when(repository.lockUserAndFindStatus(7L)).thenReturn(Optional.of("INACTIVE"));
+        when(repository.findUserStatus(7L)).thenReturn(Optional.empty());
+
+        mvc.perform(post(PATH).header("Authorization", bearer("7"))
+                        .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+        mvc.perform(get(PATH + "/current?cafeId=10").header("Authorization", bearer("7")))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

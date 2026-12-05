@@ -144,7 +144,15 @@ export async function getCurrentFieldAuth(cafeId) {
   if (fieldAuthMockMode) return getSavedVisit(cafeId)
   try {
     const response = await apiClient.get('/api/field-auth/sessions/current', { params: { cafeId } })
-    return response.data?.data ?? null
+    const current = response.data?.data ?? null
+    if (current?.visitToken) {
+      // 기존 인증 조회에 성공해도 최신 visitToken 을 저장해 제보 화면에서 그대로 쓰게 한다
+      saveVisit(current)
+    } else if (getSavedVisit(cafeId)) {
+      // 서버에 유효한 인증이 없으면(만료/사용/취소/카페 비활성) 저장된 값도 지운다
+      clearSavedVisit()
+    }
+    return current
   } catch (error) {
     throw toFieldAuthError(error)
   }
