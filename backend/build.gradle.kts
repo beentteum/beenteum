@@ -54,8 +54,10 @@ val cafeSearchPostgisTask = "cafeSearchPostgisTest"
 
 val cafeComparisonPostgisTask = "cafeComparisonPostgisTest"
 
+val fieldAuthPostgisTask = "fieldAuthPostgisTest"
+
 tasks.withType<Test>().matching {
-    it.name != cafeSearchPostgisTask && it.name != cafeComparisonPostgisTask
+    it.name != cafeSearchPostgisTask && it.name != cafeComparisonPostgisTask && it.name != fieldAuthPostgisTask
 }.configureEach {
     useJUnitPlatform {
         excludeTags("db")
@@ -82,6 +84,20 @@ tasks.register<Test>(cafeComparisonPostgisTask) {
     classpath = sourceSets["test"].runtimeClasspath
     filter {
         includeTestsMatching("com.beentteum.cafe.repository.CafeComparisonPostgisTest")
+    }
+    useJUnitPlatform {
+        includeTags("db")
+    }
+    outputs.upToDateWhen { false }
+}
+
+tasks.register<Test>(fieldAuthPostgisTask) {
+    description = "Runs field auth (QR + GPS) integration tests against a dedicated PostgreSQL/PostGIS database."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    filter {
+        includeTestsMatching("com.beentteum.fieldauth.repository.FieldAuthPostgisTest")
     }
     useJUnitPlatform {
         includeTags("db")
