@@ -5,6 +5,7 @@ import com.beentteum.cafe.dto.CafeDetailResponse.SpaceInfoDto;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -46,36 +47,39 @@ public class CafeDetailRepository {
         return jdbc.query(sql, params, (rs, rowNum) -> mapCafeBaseRow(rs)).stream().findFirst();
     }
 
-    public Optional<CongestionStatusDto> findRecentValidReport(Long cafeId, int minutesWindow) {
+    public List<WeightedReportRow> findRecentValidReportsWithWeight(Long cafeId, int minutesWindow) {
         String sql = """
                 SELECT
                     congestion,
                     seat_availability,
                     noise_level,
-                    reported_at
+                    reported_at,
+                    CASE
+                        WHEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - reported_at)) <= 900 THEN 1.5
+                        WHEN EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - reported_at)) <= 1800 THEN 1.0
+                        ELSE 0.5
+                    END AS weight
                 FROM reports
                 WHERE cafe_id = :cafeId
                   AND status = 'VALID'
                   AND reported_at >= (CURRENT_TIMESTAMP - (:minutes || ' minutes')::interval)
                 ORDER BY reported_at DESC
-                LIMIT 1
                 """;
         var params = new MapSqlParameterSource()
                 .addValue("cafeId", cafeId)
                 .addValue("minutes", minutesWindow);
 
-        return jdbc.query(sql, params, (rs, rowNum) -> new CongestionStatusDto(
-                "CURRENT",
+        return jdbc.query(sql, params, (rs, rowNum) -> new WeightedReportRow(
                 rs.getString("congestion"),
                 rs.getString("seat_availability"),
                 rs.getString("noise_level"),
-                null,
                 rs.getObject("reported_at", OffsetDateTime.class),
-                "최근 현장 제보 기준 현재 혼잡도입니다."
-        )).stream().findFirst();
+                rs.getDouble("weight")
+        ));
     }
 
-    public Optional<CongestionStatusDto> findExpectedCongestion(Long cafeId, int dayOfWeek, int hourSlot) {
+    public Optional<CongestionStatusDto> findExpectedCongestion(
+            Long cafeId, int dayOfWeek, int hourSlot, int minSampleCount) {
         String sql = """
                 SELECT
                     congestion,
@@ -85,13 +89,14 @@ public class CafeDetailRepository {
                 WHERE cafe_id = :cafeId
                   AND day_of_week = :dayOfWeek
                   AND hour_slot = :hourSlot
-                  AND sample_count > 0
+                  AND sample_count >= :minSampleCount
                   AND congestion IS NOT NULL
                 """;
         var params = Map.of(
                 "cafeId", cafeId,
                 "dayOfWeek", dayOfWeek,
-                "hourSlot", hourSlot
+                "hourSlot", hourSlot,
+                "minSampleCount", minSampleCount
         );
 
         return jdbc.query(sql, params, (rs, rowNum) -> new CongestionStatusDto(
@@ -101,7 +106,7 @@ public class CafeDetailRepository {
                 null,
                 rs.getInt("sample_count"),
                 rs.getObject("updated_at", OffsetDateTime.class),
-                "최근 제보가 없어 해당 요일·시간대 집계 기준 예상 혼잡도를 표시합니다."
+                "최근 제보가 없어 해당 요일·시간대 집계(VALID 8건 이상) 기준 예상 혼잡도를 표시합니다."
         )).stream().findFirst();
     }
 
@@ -139,6 +144,15 @@ public class CafeDetailRepository {
             String commercialAreaCode,
             String status,
             SpaceInfoDto spaceInfo
+    ) {
+    }
+
+    public record WeightedReportRow(
+            String congestion,
+            String seatAvailability,
+            String noiseLevel,
+            OffsetDateTime reportedAt,
+            double weight
     ) {
     }
 }

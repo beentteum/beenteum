@@ -10,8 +10,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 
+import com.beentteum.cafe.dto.CafeDetailResponse;
 import com.beentteum.cafe.dto.CafeSearchResponse;
 import com.beentteum.cafe.repository.CafeSearchRepository;
+import com.beentteum.cafe.service.CafeDetailService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +30,7 @@ class CafeSearchControllerTest {
     @Autowired MockMvc mvc;
 
     @MockitoBean CafeSearchRepository repository;
+    @MockitoBean CafeDetailService cafeDetailService;
 
     @Test
     void publicGetUsesCommonResponseAndSerializesIdAsString() throws Exception {
@@ -53,9 +56,13 @@ class CafeSearchControllerTest {
     }
 
     @Test
-    void otherMethodsAndCafePathsStillRequireAuthentication() throws Exception {
+    void otherMethodsStillRequireAuthenticationAndCafeDetailIsPublic() throws Exception {
+        when(cafeDetailService.getCafeDetail(1L)).thenReturn(new CafeDetailResponse(
+                1L, "Test Cafe", "Addr", "Road", 37.5, 127.0,
+                "11000", "20000", "ACTIVE", null, null));
+
         mvc.perform(post("/api/cafes")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/cafes/1")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/cafes/1")).andExpect(status().isOk());
     }
 
     @Test

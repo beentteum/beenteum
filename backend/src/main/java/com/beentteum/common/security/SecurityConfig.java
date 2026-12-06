@@ -21,15 +21,12 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 public class SecurityConfig {
 
-<<<<<<< HEAD
-=======
     /**
-     * 인증 없이 접근 가능한 경로.
-     * - 인증/가입/중복확인 endpoints: 비회원 접근
-     * - /error       : Spring Boot 기본 에러 경로. 막으면 404/500 이 401 로 가려진다.
-     * 비로그인 조회 API(예: 카페 목록)가 확정되면 여기에 추가한다.
+- 인증 없이 접근 가능한 경로.
+- - 인증/가입/중복확인 endpoints: 비회원 접근
+- - /error       : Spring Boot 기본 에러 경로. 막으면 404/500 이 401 로 가려진다.
+- 비로그인 조회 API(예: 카페 목록)가 확정되면 여기에 추가한다.
      */
->>>>>>> origin/dev
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/auth/signup",
             "/api/auth/login",

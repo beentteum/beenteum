@@ -1,12 +1,17 @@
 package com.beentteum.cafe.service;
 
-import com.beentteum.common.exception.BusinessException;
-import com.beentteum.common.exception.ErrorCode;
 import com.beentteum.cafe.dto.CafeDetailResponse;
 import com.beentteum.cafe.dto.CafeDetailResponse.CongestionStatusDto;
 import com.beentteum.cafe.repository.CafeDetailRepository;
+import com.beentteum.cafe.repository.CafeDetailRepository.WeightedReportRow;
+import com.beentteum.common.exception.BusinessException;
+import com.beentteum.common.exception.ErrorCode;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CafeDetailService {
 
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
-    private static final int RECENT_REPORT_MINUTES = 30;
+    private static final int RECENT_REPORT_MINUTES = 60;
+    private static final int MIN_EXPECTED_SAMPLE_COUNT = 8;
 
     private final CafeDetailRepository cafeDetailRepository;
 
@@ -45,16 +51,42 @@ public class CafeDetailService {
     }
 
     private CongestionStatusDto resolveCongestion(Long cafeId) {
-        var recentReport = cafeDetailRepository.findRecentValidReport(cafeId, RECENT_REPORT_MINUTES);
-        if (recentReport.isPresent()) {
-            return recentReport.get();
+        List<WeightedReportRow> recentReports =
+                cafeDetailRepository.findRecentValidReportsWithWeight(cafeId, RECENT_REPORT_MINUTES);
+
+        if (!recentReports.isEmpty()) {
+            Map<String, Double> scoreByLevel = new HashMap<>();
+            for (WeightedReportRow row : recentReports) {
+                if (row.congestion() != null) {
+                    scoreByLevel.merge(row.congestion(), row.weight(), Double::sum);
+                }
+            }
+
+            String topCongestion = scoreByLevel.entrySet().stream()
+                    .max(Map.Entry.<String, Double>comparingByValue()
+                            .thenComparing(entry -> latestTimestampForCongestion(recentReports, entry.getKey()),
+                                    Comparator.nullsLast(Comparator.naturalOrder())))
+                    .map(Map.Entry::getKey)
+                    .orElse(recentReports.get(0).congestion());
+
+            WeightedReportRow latestRow = recentReports.get(0);
+            return new CongestionStatusDto(
+                    "CURRENT",
+                    topCongestion,
+                    latestRow.seatAvailability(),
+                    latestRow.noiseLevel(),
+                    null,
+                    latestRow.reportedAt(),
+                    "최근 60분 VALID 제보 시간 가중치 기준 현재 혼잡도입니다."
+            );
         }
 
         ZonedDateTime now = ZonedDateTime.now(KST);
         int dayOfWeek = now.getDayOfWeek().getValue();
         int hourSlot = now.getHour();
 
-        var expected = cafeDetailRepository.findExpectedCongestion(cafeId, dayOfWeek, hourSlot);
+        var expected = cafeDetailRepository.findExpectedCongestion(
+                cafeId, dayOfWeek, hourSlot, MIN_EXPECTED_SAMPLE_COUNT);
         if (expected.isPresent()) {
             return expected.get();
         }
@@ -66,7 +98,16 @@ public class CafeDetailService {
                 null,
                 0,
                 null,
-                "현재 혼잡도 및 예상 집계 데이터가 충분하지 않습니다."
+                "현재 혼잡도 및 예상 집계(VALID 8건 이상) 데이터가 충분하지 않습니다."
         );
+    }
+
+    private java.time.OffsetDateTime latestTimestampForCongestion(List<WeightedReportRow> rows, String level) {
+        return rows.stream()
+                .filter(r -> level.equals(r.congestion()))
+                .map(WeightedReportRow::reportedAt)
+                .filter(java.util.Objects::nonNull)
+                .max(Comparator.naturalOrder())
+                .orElse(null);
     }
 }
