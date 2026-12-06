@@ -182,3 +182,12 @@
     border-right-color: var(--border);
   }
 }
+.auth-placeholder-page {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  background: var(--milk);
+  color: var(--ink);
+}
