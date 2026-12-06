@@ -55,6 +55,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/cafes/comparison").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/cafes/*").permitAll()
                         .requestMatchers(ADMIN_ENDPOINTS).hasRole(Role.ADMIN.name())
+			.requestMatchers(HttpMethod.GET, "/api/home/summary").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(securityErrorHandler)
