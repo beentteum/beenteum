@@ -70,6 +70,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/cafes").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/cafes/comparison").permitAll()
                         .requestMatchers(ADMIN_ENDPOINTS).hasRole(Role.ADMIN.name())
+			.requestMatchers(HttpMethod.GET, "/api/home/summary").permitAll()
                         .anyRequest().authenticated())
                 // 미인증 401 / 권한 부족 403 을 공통 오류 규격(ProblemDetail + code)으로 응답
                 .exceptionHandling(ex -> ex
