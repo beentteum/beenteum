@@ -1,4 +1,4 @@
-﻿import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import './App.css'
 import './features/auth/styles/auth.css'
 import { AuthProvider } from './features/auth/AuthContext'
@@ -9,6 +9,7 @@ import UserSignupPage from './features/auth/pages/UserSignupPage'
 import PartnerSignupPage from './features/auth/pages/PartnerSignupPage'
 import SignupCompletePage from './features/auth/pages/SignupCompletePage'
 import HomePage from './features/home/pages/HomePage'
+import QrAuthPage from './features/fieldauth/pages/QrAuthPage'
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/signup/partner" element={<PartnerSignupPage />} />
           <Route path="/signup/complete" element={<SignupCompletePage />} />
           <Route path="/cafes" element={<HomePage />} />
+          <Route path="/qr-auth" element={<QrAuthPage />} />
           <Route path="/favorites" element={<HomePage />} />
           <Route path="/customer-center" element={<HomePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

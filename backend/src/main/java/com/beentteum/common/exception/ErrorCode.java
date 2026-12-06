@@ -47,6 +47,31 @@ public enum ErrorCode {
             "요청한 리소스가 이미 존재합니다."
     ),
 
+    // ---- 현장 인증(fieldauth) ----
+    INVALID_QR_CODE(
+            HttpStatus.BAD_REQUEST,
+            "INVALID_QR_CODE",
+            "유효하지 않은 QR 코드입니다."
+    ),
+
+    LOCATION_OUT_OF_RANGE(
+            HttpStatus.FORBIDDEN,
+            "LOCATION_OUT_OF_RANGE",
+            "카페 반경 100m 안에서만 인증할 수 있습니다."
+    ),
+
+    REPORT_COOLDOWN(
+            HttpStatus.TOO_MANY_REQUESTS,
+            "REPORT_COOLDOWN",
+            "같은 카페에는 60분 후에 다시 제보할 수 있습니다."
+    ),
+
+    FIELD_AUTH_REQUIRED(
+            HttpStatus.FORBIDDEN,
+            "FIELD_AUTH_REQUIRED",
+            "현장 인증이 필요하거나 인증 시간이 만료되었습니다."
+    ),
+
     INTERNAL_SERVER_ERROR(
             HttpStatus.INTERNAL_SERVER_ERROR,
             "INTERNAL_SERVER_ERROR",
