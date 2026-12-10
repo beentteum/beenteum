@@ -41,6 +41,12 @@ public enum ErrorCode {
             "요청한 리소스를 찾을 수 없습니다."
     ),
 
+    COMPARISON_LIMIT_EXCEEDED(
+            HttpStatus.CONFLICT,
+            "COMPARISON_LIMIT_EXCEEDED",
+            "비교 대상은 최대 3개까지 추가할 수 있습니다."
+    ),
+
     RESOURCE_CONFLICT(
             HttpStatus.CONFLICT,
             "RESOURCE_CONFLICT",
