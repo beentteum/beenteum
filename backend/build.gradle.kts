@@ -115,6 +115,7 @@ tasks.register<Test>(comparisonItemPostgresTask) {
     classpath = sourceSets["test"].runtimeClasspath
     filter {
         includeTestsMatching("com.beentteum.cafe.repository.ComparisonItemPostgresTest")
+        includeTestsMatching("com.beentteum.cafe.repository.ComparisonItemBootTransactionTest")
     }
     useJUnitPlatform {
         includeTags("db")
