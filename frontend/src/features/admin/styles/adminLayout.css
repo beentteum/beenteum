@@ -1,0 +1,59 @@
+.bt-admin-shell {
+  --bt-admin-sidebar-width: 240px;
+  --bt-admin-header-height: 64px;
+  min-height: 100vh;
+  background: var(--milk, #FAF7F2);
+  color: var(--ink, #1F1A17);
+  text-align: left;
+  font-family: Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+}
+.bt-admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: var(--bt-admin-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 24px;
+  background: var(--espresso, #2B1F1A);
+  color: var(--white, #FFFFFF);
+}
+.bt-admin-brand { display: grid; gap: 4px; flex-shrink: 0; }
+.bt-admin-brand strong { font-size: 20px; line-height: 28px; font-weight: 600; }
+.bt-admin-brand span { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--foam, #E8E1D7); }
+.bt-admin-header-actions { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; }
+.bt-admin-icon-button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: transparent; color: inherit; border-radius: 8px; }
+.bt-admin-icon-button:disabled { opacity: .55; cursor: not-allowed; }
+.bt-admin-header-divider { height: 24px; width: 1px; background: var(--mocha, #7A6E65); margin-inline: 4px; }
+.bt-admin-profile { position: relative; }
+.bt-admin-profile summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; min-height: 44px; border-radius: 8px; }
+.bt-admin-profile summary::-webkit-details-marker { display: none; }
+.bt-admin-avatar { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--foam, #E8E1D7); border-radius: 50%; }
+.bt-admin-profile-panel { position: absolute; right: 0; top: calc(100% + 8px); width: 160px; padding: 8px; background: var(--white, #FFFFFF); color: var(--ink, #1F1A17); border: 1px solid var(--foam, #E8E1D7); border-radius: 8px; box-shadow: 0 4px 16px #2b1f1a18; }
+.bt-admin-profile-panel button { width: 100%; min-height: 44px; background: transparent; color: inherit; border: 0; border-radius: 8px; cursor: pointer; }
+.bt-admin-profile-panel button:hover { background: var(--milk, #FAF7F2); }
+.bt-admin-workspace { display: grid; grid-template-columns: var(--bt-admin-sidebar-width) minmax(0, 1fr); min-height: calc(100vh - var(--bt-admin-header-height)); }
+.bt-admin-sidebar { position: sticky; top: var(--bt-admin-header-height); height: calc(100vh - var(--bt-admin-header-height)); overflow-y: auto; padding: 24px 12px; background: var(--milk, #FAF7F2); border-right: 1px solid var(--foam, #E8E1D7); }
+.bt-admin-nav { display: grid; gap: 8px; }
+.bt-admin-menu { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 12px; border-radius: 8px; color: var(--ink, #1F1A17); text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 500; }
+.bt-admin-menu svg { flex-shrink: 0; }
+.bt-admin-menu:not(.bt-admin-menu--disabled):hover { background: var(--foam, #E8E1D7); }
+.bt-admin-menu--active, .bt-admin-menu--active:not(.bt-admin-menu--disabled):hover { background: var(--crema, #C8956D); color: var(--espresso, #2B1F1A); font-weight: 600; }
+.bt-admin-menu--disabled { color: var(--mocha, #7A6E65); cursor: not-allowed; }
+.bt-admin-content { min-width: 0; padding: 24px; }
+.bt-admin-content > .admin-cafe-page { min-height: 0; width: 100%; max-width: none; margin: 0; }
+.bt-admin-skip { position: absolute; top: -100px; left: 12px; z-index: 100; padding: 12px; background: var(--white, #FFFFFF); color: var(--ink, #1F1A17); }
+.bt-admin-skip:focus { top: 12px; }
+.bt-admin-shell :is(a, button, summary):focus-visible { outline: 2px solid var(--crema, #C8956D); outline-offset: 4px; }
+@media (max-width: 900px) {
+  .bt-admin-header { position: static; padding: 8px 16px; flex-wrap: wrap; }
+  .bt-admin-workspace { grid-template-columns: minmax(0, 1fr); }
+  .bt-admin-sidebar { position: static; height: auto; padding: 16px; border-right: 0; border-bottom: 1px solid var(--foam, #E8E1D7); }
+  .bt-admin-nav { grid-template-columns: repeat(auto-fit, minmax(144px, 1fr)); }
+  .bt-admin-content { padding: 16px; }
+}
+
+.bt-admin-menu span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.bt-admin-sidebar { align-self: start; }

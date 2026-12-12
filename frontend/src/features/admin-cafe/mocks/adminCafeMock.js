@@ -1,0 +1,178 @@
+
+/**
+ * 관리자 카페 관리 Mock 데이터
+ *
+ * Backend API 연동 전 화면 개발 및 테스트 용도
+ * 실제 데이터베이스와는 연결되지 않음
+ */
+
+export const REGISTRATION_STATUS = Object.freeze({
+  COMPLETED: 'COMPLETED',
+  PENDING: 'PENDING',
+  NEEDS_UPDATE: 'NEEDS_UPDATE',
+})
+
+export const REGISTRATION_STATUS_LABELS = Object.freeze({
+  COMPLETED: '등록 완료',
+  PENDING: '검토 중',
+  NEEDS_UPDATE: '정보 보완 필요',
+})
+
+export const MOCK_CAFES = [
+  {
+    cafeId: '1',
+    name: '빈틈 카페 왕십리점',
+    phoneNumber: '02-0000-0001',
+    address: '서울특별시 성동구 행당동',
+    roadAddress: '서울특별시 성동구 왕십리로 100',
+    detailAddress: '1층',
+    region: '성동구',
+    location: {
+      lat: 37.561,
+      lng: 127.037,
+    },
+    status: 'ACTIVE',
+    registrationStatus: 'COMPLETED',
+    spaceInfo: {
+      businessHours: {
+        mon: '09:00-22:00',
+        tue: '09:00-22:00',
+        wed: '09:00-22:00',
+        thu: '09:00-22:00',
+        fri: '09:00-23:00',
+        sat: '10:00-23:00',
+        sun: 'CLOSED',
+      },
+      seatType: 'TABLE',
+      seatCount: 48,
+      seatComposition: {
+        singleSeatCount: 16,
+        doubleSeatCount: 16,
+        fourSeatCount: 12,
+        groupSeatCount: 4,
+      },
+      outletType: 'PARTIAL',
+      outletAvailable: true,
+      wifiType: 'PASSWORD_REQUIRED',
+      wifiAvailable: true,
+      noiseLevel: 'QUIET',
+      visitPurposes: ['STUDY', 'WORK'],
+    },
+    images: [],
+    createdAt: '2026-12-01T09:00:00+09:00',
+    updatedAt: '2026-12-06T14:30:00+09:00',
+  },
+  {
+    cafeId: '2',
+    name: '온도 카페',
+    phoneNumber: '02-0000-0002',
+    address: '서울특별시 성동구 성수동',
+    roadAddress: '서울특별시 성동구 성수이로 100',
+    detailAddress: '2층',
+    region: '성동구',
+    location: {
+      lat: 37.544,
+      lng: 127.056,
+    },
+    status: 'ACTIVE',
+    registrationStatus: 'PENDING',
+    spaceInfo: {
+      businessHours: {
+        mon: '10:00-22:00',
+        tue: '10:00-22:00',
+        wed: '10:00-22:00',
+        thu: '10:00-22:00',
+        fri: '10:00-22:00',
+        sat: '10:00-22:00',
+        sun: '10:00-22:00',
+      },
+      seatType: 'TABLE',
+      seatCount: 32,
+      seatComposition: {
+        singleSeatCount: 4,
+        doubleSeatCount: 8,
+        fourSeatCount: 16,
+        groupSeatCount: 4,
+      },
+      outletType: 'ALL',
+      outletAvailable: true,
+      wifiType: 'OPEN',
+      wifiAvailable: true,
+      noiseLevel: 'NORMAL',
+      visitPurposes: ['WORK', 'CONVERSATION'],
+    },
+    images: [],
+    createdAt: '2026-12-03T10:00:00+09:00',
+    updatedAt: '2026-12-05T11:00:00+09:00',
+  },
+  {
+    cafeId: '3',
+    name: '모먼트 카페',
+    phoneNumber: null,
+    address: '서울특별시 광진구 화양동',
+    roadAddress: '서울특별시 광진구 능동로 100',
+    detailAddress: null,
+    region: '광진구',
+    location: {
+      lat: 37.54,
+      lng: 127.07,
+    },
+    status: 'ACTIVE',
+    registrationStatus: 'NEEDS_UPDATE',
+    spaceInfo: {
+      businessHours: null,
+      seatType: null,
+      seatCount: null,
+      seatComposition: {
+        singleSeatCount: null,
+        doubleSeatCount: null,
+        fourSeatCount: null,
+        groupSeatCount: null,
+      },
+      outletType: null,
+      outletAvailable: null,
+      wifiType: null,
+      wifiAvailable: null,
+      noiseLevel: null,
+      visitPurposes: [],
+    },
+    images: [],
+    createdAt: '2026-12-04T13:00:00+09:00',
+    updatedAt: '2026-12-04T13:00:00+09:00',
+  },
+  {
+    cafeId: '4',
+    name: '하루 카페',
+    phoneNumber: '02-0000-0004',
+    address: '서울특별시 중구 신당동',
+    roadAddress: '서울특별시 중구 다산로 100',
+    detailAddress: '1층',
+    region: '중구',
+    location: {
+      lat: 37.56,
+      lng: 127.014,
+    },
+    status: 'INACTIVE',
+    registrationStatus: 'COMPLETED',
+    spaceInfo: {
+      businessHours: null,
+      seatType: 'TABLE',
+      seatCount: 20,
+      seatComposition: {
+        singleSeatCount: 4,
+        doubleSeatCount: 8,
+        fourSeatCount: 8,
+        groupSeatCount: 0,
+      },
+      outletType: 'NONE',
+      outletAvailable: false,
+      wifiType: 'NONE',
+      wifiAvailable: false,
+      noiseLevel: 'NORMAL',
+      visitPurposes: ['REST'],
+    },
+    images: [],
+    createdAt: '2026-12-01T10:00:00+09:00',
+    updatedAt: '2026-12-06T17:00:00+09:00',
+  },
+]

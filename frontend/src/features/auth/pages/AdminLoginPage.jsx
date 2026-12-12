@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import { AuthButton, AuthInput, AuthTabs, PasswordInput } from '../components/AuthControls'
 import { login, mockMode, toAuthError } from '../services/authApi'
 
 export default function AdminLoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
@@ -25,10 +26,14 @@ export default function AdminLoginPage() {
       if (result.user?.role !== 'ADMIN') {
         setSubmitError('USER 권한 계정은 관리자 페이지에 접속할 수 없습니다.')
       } else {
-        navigate('/')
+        const requested = location.state?.adminCafeReturnTo
+        const target = typeof requested === 'string'
+          && /^\/admin\/spaces(?:\/new|\/\d+(?:\/edit)?)?$/.test(requested)
+          ? requested : '/admin/spaces'
+        navigate(target, { replace: true })
       }
     } catch (error) {
-      setSubmitError(error.status ? error.message : toAuthError(error))
+      setSubmitError(toAuthError(error))
     } finally {
       setLoading(false)
     }

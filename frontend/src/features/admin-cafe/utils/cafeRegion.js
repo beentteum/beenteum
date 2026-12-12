@@ -1,0 +1,220 @@
+// UI preview and Mock only. DB Trigger is authoritative for saved data.
+export const SEOUL_DISTRICTS = Object.freeze([
+  "강남구",
+  "강동구",
+  "강북구",
+  "강서구",
+  "관악구",
+  "광진구",
+  "구로구",
+  "금천구",
+  "노원구",
+  "도봉구",
+  "동대문구",
+  "동작구",
+  "마포구",
+  "서대문구",
+  "서초구",
+  "성동구",
+  "성북구",
+  "송파구",
+  "양천구",
+  "영등포구",
+  "용산구",
+  "은평구",
+  "종로구",
+  "중구",
+  "중랑구"
+])
+const SIDO_ALIASES = new Map([
+  [
+    "서울특별시",
+    "서울특별시"
+  ],
+  [
+    "서울시",
+    "서울특별시"
+  ],
+  [
+    "서울",
+    "서울특별시"
+  ],
+  [
+    "부산광역시",
+    "부산광역시"
+  ],
+  [
+    "부산시",
+    "부산광역시"
+  ],
+  [
+    "부산",
+    "부산광역시"
+  ],
+  [
+    "대구광역시",
+    "대구광역시"
+  ],
+  [
+    "대구시",
+    "대구광역시"
+  ],
+  [
+    "대구",
+    "대구광역시"
+  ],
+  [
+    "인천광역시",
+    "인천광역시"
+  ],
+  [
+    "인천시",
+    "인천광역시"
+  ],
+  [
+    "인천",
+    "인천광역시"
+  ],
+  [
+    "광주광역시",
+    "광주광역시"
+  ],
+  [
+    "대전광역시",
+    "대전광역시"
+  ],
+  [
+    "대전시",
+    "대전광역시"
+  ],
+  [
+    "대전",
+    "대전광역시"
+  ],
+  [
+    "울산광역시",
+    "울산광역시"
+  ],
+  [
+    "울산시",
+    "울산광역시"
+  ],
+  [
+    "울산",
+    "울산광역시"
+  ],
+  [
+    "세종특별자치시",
+    "세종특별자치시"
+  ],
+  [
+    "세종시",
+    "세종특별자치시"
+  ],
+  [
+    "세종",
+    "세종특별자치시"
+  ],
+  [
+    "경기도",
+    "경기도"
+  ],
+  [
+    "경기",
+    "경기도"
+  ],
+  [
+    "강원특별자치도",
+    "강원특별자치도"
+  ],
+  [
+    "강원도",
+    "강원특별자치도"
+  ],
+  [
+    "강원",
+    "강원특별자치도"
+  ],
+  [
+    "충청북도",
+    "충청북도"
+  ],
+  [
+    "충북",
+    "충청북도"
+  ],
+  [
+    "충청남도",
+    "충청남도"
+  ],
+  [
+    "충남",
+    "충청남도"
+  ],
+  [
+    "전북특별자치도",
+    "전북특별자치도"
+  ],
+  [
+    "전라북도",
+    "전북특별자치도"
+  ],
+  [
+    "전북",
+    "전북특별자치도"
+  ],
+  [
+    "전라남도",
+    "전라남도"
+  ],
+  [
+    "전남",
+    "전라남도"
+  ],
+  [
+    "경상북도",
+    "경상북도"
+  ],
+  [
+    "경북",
+    "경상북도"
+  ],
+  [
+    "경상남도",
+    "경상남도"
+  ],
+  [
+    "경남",
+    "경상남도"
+  ],
+  [
+    "제주특별자치도",
+    "제주특별자치도"
+  ],
+  [
+    "제주도",
+    "제주특별자치도"
+  ],
+  [
+    "제주",
+    "제주특별자치도"
+  ]
+])
+
+export function deriveCafeRegion(roadAddress, address) {
+  const parts = (value) => String(value ?? '').trim().split(/\s+/)
+  const district = (value) => {
+    const [first, second] = parts(value)
+    return SIDO_ALIASES.get(first) === '서울특별시' && SEOUL_DISTRICTS.includes(second)
+      ? second : null
+  }
+  const roadSido = SIDO_ALIASES.get(parts(roadAddress)[0])
+  const sigungu = roadSido && roadSido !== '서울특별시'
+    ? null : district(roadAddress) ?? district(address)
+  return { sido: sigungu ? '서울특별시' : null, sigungu, sigunguCode: null, region: sigungu }
+}
+
+export function formatCafeRegion(cafe) {
+  if (cafe?.sido && cafe?.sigungu) return `${cafe.sido} ${cafe.sigungu}`
+  return cafe?.sigungu ?? cafe?.region ?? ''
+}
