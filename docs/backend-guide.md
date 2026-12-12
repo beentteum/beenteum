@@ -126,6 +126,10 @@ Profile 지정: 환경변수 `SPRING_PROFILES_ACTIVE=prod` (미지정 시 `local
 | `CORS_ALLOWED_ORIGINS` | 기본 http://localhost:5173 | 필수 | 콤마 구분 |
 | `KAKAO_REST_API_KEY` | 선택 | 선택 | 기능 구현 시 필요 |
 | `PUBLIC_DATA_SERVICE_KEY` | 선택 | 선택 | 기능 구현 시 필요 |
+| `CAFE_IMAGE_UPLOAD_DIR` | 기본 ./uploads/cafes | 선택 | 이미지 저장 디렉터리 (운영은 영속 저장소 권장) |
+| `CAFE_IMAGE_URL_PREFIX` | 기본 /uploads/cafes | 선택 | 이미지 공개 URL prefix |
+| `CAFE_IMAGE_MAX_FILE_SIZE` | 기본 5MB | 선택 | multipart 파일 최대 크기 |
+| `CAFE_IMAGE_MAX_REQUEST_SIZE` | 기본 6MB | 선택 | multipart 전체 요청 최대 크기 |
 
 **Secret 규칙**
 - 실제 값은 코드/yml/문서에 쓰지 않는다. `.env` 는 `.gitignore` 대상.
@@ -198,3 +202,10 @@ SDD 기준 용도와 구현 위치:
 - [ ] Dockerfile, 운영 환경변수 주입 방식 결정
 - [ ] Nginx 뒤에서 실행 시 `server.forward-headers-strategy` 설정 검토
 - [ ] 헬스체크 Endpoint 필요 시 `spring-boot-starter-actuator` 추가 + `PUBLIC_ENDPOINTS` 등록
+
+## 9. 관리자 카페 관리
+
+- 기능별 실행·저장·트랜잭션 정책: [admin-cafe-guide.md](admin-cafe-guide.md)
+- 상세 API 계약: [admin-cafe-api-guide.md](admin-cafe-api-guide.md)
+- 일반 `test`/`build`와 PostgreSQL/PostGIS 전용 DB 테스트는 구분한다. DB 전용 테스트는 전용 Gradle task로 실행한다.
+- V3/V4 마이그레이션 및 이미지 저장소 사용 시 기존 DB 마이그레이션 이력과 저장 경로를 먼저 확인한다. 적용된 migration을 임의 수정하거나 운영 DB에서 테스트하지 않는다.
