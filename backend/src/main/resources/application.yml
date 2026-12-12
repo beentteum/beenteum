@@ -5,6 +5,11 @@
 spring:
   application:
     name: beentteum-backend
+
+  servlet:
+    multipart:
+      max-file-size: ${CAFE_IMAGE_MAX_FILE_SIZE:5MB}
+      max-request-size: ${CAFE_IMAGE_MAX_REQUEST_SIZE:6MB}
   profiles:
     # SPRING_PROFILES_ACTIVE 미설정 시 local 로 실행
     default: local
@@ -59,3 +64,9 @@ external:
     rest-api-key: ${KAKAO_REST_API_KEY:}
   public-data:
     service-key: ${PUBLIC_DATA_SERVICE_KEY:}
+
+# 카페 이미지 저장소 설정
+app:
+  cafe-image:
+    upload-dir: ${CAFE_IMAGE_UPLOAD_DIR:./uploads/cafes}
+    url-prefix: ${CAFE_IMAGE_URL_PREFIX:/uploads/cafes}

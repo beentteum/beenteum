@@ -71,7 +71,54 @@ class ComparisonItemBootTransactionTest {
                     SELECT version FROM %s
                     WHERE success AND version IS NOT NULL ORDER BY installed_rank
                     """.formatted(database.table("flyway_schema_history")), String.class))
-                    .containsExactly("1", "2", "3");
+                    .containsExactly("1", "2", "3", "4");
+
+            // V4 region functions must belong to the isolated migration schema.
+            assertThat(database.sql.queryForList("""
+                    SELECT p.proname FROM pg_catalog.pg_proc p
+                    JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+                    WHERE n.nspname = ? AND p.proname IN (
+                        'beenteum_address_sido', 'beenteum_seoul_sigungu',
+                        'beenteum_derive_cafe_region', 'beenteum_sync_cafe_region')
+                    ORDER BY p.proname
+                    """, String.class, database.schema))
+                    .containsExactly("beenteum_address_sido", "beenteum_derive_cafe_region",
+                            "beenteum_seoul_sigungu", "beenteum_sync_cafe_region");
+            assertThat(database.sql.queryForObject("""
+                    SELECT n.nspname FROM pg_catalog.pg_trigger t
+                    JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+                    JOIN pg_catalog.pg_namespace cn ON cn.oid = c.relnamespace
+                    JOIN pg_catalog.pg_proc p ON p.oid = t.tgfoid
+                    JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+                    WHERE cn.nspname = ? AND c.relname = 'cafes'
+                      AND t.tgname = 'trg_cafes_sync_region'
+                    """, String.class, database.schema)).isEqualTo(database.schema);
+
+            // The trigger must derive the region even with a different caller search_path.
+            database.sql.execute("""
+                    INSERT INTO %s (cafe_id, name, road_address, address)
+                    VALUES (9001, 'Region fixture', '서울시 성동구 왕십리로', '서울시 광진구 화양동')
+                    """.formatted(database.table("cafes")));
+            assertThat(database.sql.queryForObject("SELECT sigungu FROM " + database.table("cafes")
+                    + " WHERE cafe_id = 9001", String.class)).isEqualTo("성동구");
+            try (Connection connection = database.scoped.getConnection(); var statement = connection.createStatement()) {
+                connection.setAutoCommit(false);
+                try {
+                    statement.execute("SET LOCAL search_path TO pg_catalog");
+                    statement.executeUpdate("UPDATE " + database.table("cafes")
+                            + " SET road_address = '서울시 광진구 능동로' WHERE cafe_id = 9001");
+                    try (var rows = statement.executeQuery("SELECT sido, sigungu FROM "
+                            + database.table("cafes") + " WHERE cafe_id = 9001")) {
+                        assertThat(rows.next()).isTrue();
+                        assertThat(rows.getString(1)).isEqualTo("서울특별시");
+                        assertThat(rows.getString(2)).isEqualTo("광진구");
+                    }
+                } finally {
+                    connection.rollback();
+                }
+            } catch (SQLException exception) {
+                throw new AssertionError("V4 trigger must resolve functions in its own schema", exception);
+            }
         }
     }
 
