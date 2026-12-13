@@ -10,6 +10,8 @@ import PartnerSignupPage from './features/auth/pages/PartnerSignupPage'
 import SignupCompletePage from './features/auth/pages/SignupCompletePage'
 import HomePage from './features/home/pages/HomePage'
 import QrAuthPage from './features/fieldauth/pages/QrAuthPage'
+import AdminRoute from './features/admin/AdminRoute'
+import ReportsPage from './features/admin-report/ReportsPage'
 
 export default function App() {
   return (
@@ -27,6 +29,9 @@ export default function App() {
           <Route path="/qr-auth" element={<QrAuthPage />} />
           <Route path="/favorites" element={<HomePage />} />
           <Route path="/customer-center" element={<HomePage />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/admin/reports" element={<ReportsPage />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
