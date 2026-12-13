@@ -27,9 +27,13 @@ export function errorMessage(error) {
   return error.response.data?.detail || '요청을 처리하지 못했습니다.'
 }
 
-export const formatTime = (value) => new Date(value).toLocaleString('ko-KR', {
-  timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short',
-})
+// 화면 표기: 2026.10.19 14:32 (KST)
+export const formatTime = (value) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(value)).map((part) => [part.type, part.value]))
+  return `${parts.year}.${parts.month}.${parts.day} ${parts.hour}:${parts.minute}`
+}
 
 export const partyLabel = (value) => {
   if (!value) return '미입력'
