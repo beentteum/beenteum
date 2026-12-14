@@ -10,6 +10,13 @@ import PartnerSignupPage from './features/auth/pages/PartnerSignupPage'
 import SignupCompletePage from './features/auth/pages/SignupCompletePage'
 import HomePage from './features/home/pages/HomePage'
 import QrAuthPage from './features/fieldauth/pages/QrAuthPage'
+import ReportsPage from './features/admin-report/ReportsPage'
+import AnalysisPage from './features/admin-analysis/AnalysisPage'
+import AuditLogPage from './features/admin-audit/AuditLogPage'
+import DashboardPage from './features/admin-dashboard/DashboardPage'
+import SpaceDataPage from './features/admin-space-data/SpaceDataPage'
+import UsersPage from './features/admin-users/UsersPage'
+import SettingsPage from './features/admin-settings/SettingsPage'
 
 import AdminLayout from './features/admin/components/AdminLayout'
 import AdminRoute from './features/admin/AdminRoute'
@@ -39,10 +46,17 @@ export default function App() {
           <Route path="/admin" element={<AdminRoute />}>
             <Route element={<AdminLayout />}>
               <Route index element={<Navigate to="spaces" replace />} />
+              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="space-data" element={<SpaceDataPage />} />
+              <Route path="users" element={<UsersPage />} />
+              <Route path="settings" element={<SettingsPage />} />
               <Route path="spaces" element={<AdminCafeListPage />} />
               <Route path="spaces/new" element={<AdminCafeCreatePage />} />
               <Route path="spaces/:cafeId" element={<AdminCafeDetailPage />} />
               <Route path="spaces/:cafeId/edit" element={<AdminCafeEditPage />} />
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="analysis" element={<AnalysisPage />} />
+              <Route path="audit-logs" element={<AuditLogPage />} />
             </Route>
           </Route>
 

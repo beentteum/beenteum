@@ -134,13 +134,10 @@ export default function CafeBusinessHoursForm({
       {/* 영역 제목 */}
       <header className="admin-cafe-form__section-header">
         <h2 id="admin-cafe-hours-title">
-          영업시간
+          영업 정보
         </h2>
 
-        <p>
-          요일별 영업 시작 시간, 종료 시간 및
-          정기 휴무일을 설정해 주세요.
-        </p>
+        <p>요일별 영업시간 및 정기 휴무일을 설정합니다.</p>
       </header>
 
       <fieldset
@@ -149,11 +146,6 @@ export default function CafeBusinessHoursForm({
       >
         {/* 영업시간 일괄 적용 */}
         <div className="admin-cafe-hours__toolbar">
-          <p className="admin-cafe-form__help">
-            월요일 설정을 기준으로
-            영업시간을 일괄 적용합니다.
-          </p>
-
           <div className="admin-cafe-hours__actions">
             <button
               type="button"
@@ -161,7 +153,7 @@ export default function CafeBusinessHoursForm({
               onClick={handleApplyWeekdays}
               disabled={!canApplyMondayHours}
             >
-              평일 동일 적용
+              월요일 시간 평일 적용
             </button>
 
             <button
@@ -170,7 +162,7 @@ export default function CafeBusinessHoursForm({
               onClick={handleApplyAllDays}
               disabled={!canApplyMondayHours}
             >
-              전체 동일 적용
+              전체 요일 적용
             </button>
           </div>
         </div>
@@ -178,15 +170,6 @@ export default function CafeBusinessHoursForm({
         {/* 요일별 영업시간 */}
         <div className="admin-cafe-hours__scroll">
           <table className="admin-cafe-hours__table">
-            <thead>
-              <tr>
-                <th scope="col">요일</th>
-                <th scope="col">시작 시간</th>
-                <th scope="col">종료 시간</th>
-                <th scope="col">정기 휴무</th>
-              </tr>
-            </thead>
-
             <tbody>
               {WEEKDAY_OPTIONS.map(
                 ({ value: day, label }) => {
@@ -301,7 +284,7 @@ export default function CafeBusinessHoursForm({
                             }
                           />
 
-                          <span>휴무</span>
+                          <span>정기 휴무</span>
                         </label>
                       </td>
                     </tr>
@@ -312,18 +295,6 @@ export default function CafeBusinessHoursForm({
           </table>
         </div>
 
-        {/* 입력 안내 */}
-        <div className="admin-cafe-hours__notice">
-          <p className="admin-cafe-form__help">
-            영업시간을 알 수 없는 경우
-            시작 시간과 종료 시간을 비워 두세요.
-          </p>
-
-          <p className="admin-cafe-form__help">
-            종료 시간이 시작 시간보다 빠른 경우
-            다음 날 종료되는 것으로 처리합니다.
-          </p>
-        </div>
       </fieldset>
     </section>
   )

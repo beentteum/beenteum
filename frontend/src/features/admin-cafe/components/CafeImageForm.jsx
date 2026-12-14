@@ -537,13 +537,8 @@ export default function CafeImageForm({
       {/* 영역 제목 */}
       <header className="admin-cafe-form__section-header">
         <h2 id="admin-cafe-image-title">
-          카페 이미지
+          이미지 등록
         </h2>
-
-        <p>
-          카페의 대표 이미지와
-          추가 이미지를 등록해 주세요.
-        </p>
       </header>
 
       <fieldset
@@ -610,7 +605,7 @@ export default function CafeImageForm({
         {/* 추가 이미지 */}
         <div className="admin-cafe-image__group">
           <div className="admin-cafe-image__group-header">
-            <h3>추가 이미지</h3>
+            <h3>추가 이미지 (최대 4장)</h3>
 
             <span>
               {additionalCount}
@@ -698,11 +693,6 @@ export default function CafeImageForm({
             )}
           </div>
 
-          <p className="admin-cafe-form__help">
-            추가 이미지 {remainingAdditionalCount}개를
-            더 등록할 수 있습니다.
-          </p>
-
           <FieldError
             message={
               additionalError ||
@@ -753,24 +743,8 @@ export default function CafeImageForm({
 
         {/* 이미지 등록 안내 */}
         <div className="admin-cafe-image__notice">
-          <h3>이미지 등록 안내</h3>
-
           <p className="admin-cafe-form__help">
-            대표 이미지 최대 1개,
-            추가 이미지 최대 4개
-          </p>
-
-          <p className="admin-cafe-form__help">
-            파일당 최대 5MB
-          </p>
-
-          <p className="admin-cafe-form__help">
-            JPEG, PNG, WEBP 형식만 등록할 수 있습니다.
-          </p>
-
-          <p className="admin-cafe-form__help">
-            이미지 등록·교체·삭제는 저장 버튼을 눌러야 반영됩니다.
-            삭제와 신규 등록을 함께 요청한 경우 일부 작업만 저장될 수 있습니다.
+            JPEG·PNG·WEBP, 파일당 최대 5MB. 저장 버튼을 눌러야 반영되며, 삭제와 등록을 함께 하면 일부만 저장될 수 있습니다.
           </p>
         </div>
       </fieldset>
