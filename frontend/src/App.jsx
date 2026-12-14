@@ -11,6 +11,13 @@ import SignupCompletePage from './features/auth/pages/SignupCompletePage'
 import HomePage from './features/home/pages/HomePage'
 import QrAuthPage from './features/fieldauth/pages/QrAuthPage'
 
+import AdminLayout from './features/admin/components/AdminLayout'
+import AdminRoute from './features/admin/AdminRoute'
+
+function AdminLandingPage() {
+  return <section><h1>관리자 콘솔</h1><p>각 관리 기능은 준비되는 순서대로 연결됩니다.</p></section>
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -27,6 +34,11 @@ export default function App() {
           <Route path="/qr-auth" element={<QrAuthPage />} />
           <Route path="/favorites" element={<HomePage />} />
           <Route path="/customer-center" element={<HomePage />} />
+          <Route path="/admin" element={<AdminRoute />}>
+            <Route element={<AdminLayout />}>
+              <Route index element={<AdminLandingPage />} />
+            </Route>
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
