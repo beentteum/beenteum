@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
-import { clearAuthSession } from '../../shared/api/tokenStorage'
+import { useEffect, useState } from 'react'
+import Pagination from '../admin/Pagination'
+import useAuthError from '../admin/useAuthError'
 import {
   CONGESTION_LABELS, STATUS_LABELS, errorMessage, fetchReports, formatTime, partyLabel,
 } from './api'
@@ -8,20 +8,13 @@ import ReportDetailPanel from './ReportDetailPanel'
 import './adminReport.css'
 
 const PAGE_SIZE = 10
-const EMPTY = { cafeName: '', reportId: '', from: '', to: '', status: '', congestion: '' }
+const EMPTY = { cafeName: '', reportId: '', from: '', to: '', status: '', congestion: '', sort: '' }
 const SUMMARY_CARDS = [
   { key: 'total', label: '전체 제보', note: '선택한 기간에 등록된 제보' },
   { key: 'valid', label: '정상 반영 제보', note: '집계 반영 대상 제보', status: 'VALID' },
   { key: 'pending', label: '검토 필요 제보', note: '확인이 필요한 제보', status: 'PENDING' },
   { key: 'excluded', label: '집계 제외 제보', note: '모든 집계에서 제외된 제보', status: 'EXCLUDED' },
 ]
-
-// 화면에 보일 페이지 번호(1부터). 처음·끝·현재 주변만 남기고 나머지는 null(…)
-function pageNumbers(current, total) {
-  const shown = [...new Set([1, current - 1, current, current + 1, total])]
-    .filter((n) => n >= 1 && n <= total).sort((a, b) => a - b)
-  return shown.flatMap((n, i) => (i > 0 && n - shown[i - 1] > 1 ? [null, n] : [n]))
-}
 
 function Chips({ legend, labels, value, onSelect }) {
   return (
@@ -35,20 +28,13 @@ function Chips({ legend, labels, value, onSelect }) {
 }
 
 export default function ReportsPage() {
-  const navigate = useNavigate()
   const [form, setForm] = useState(EMPTY) // 입력 중인 값
   const [query, setQuery] = useState({ ...EMPTY, page: 0 }) // 조회에 적용된 값
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
 
-  // 401(만료·미로그인)이면 관리자 로그인으로
-  const onAuthError = useCallback((e) => {
-    if (e.response?.status !== 401) return false
-    clearAuthSession()
-    navigate('/admin/login', { replace: true })
-    return true
-  }, [navigate])
+  const onAuthError = useAuthError()
 
   useEffect(() => {
     const controller = new AbortController() // 늦게 온 이전 응답이 화면을 덮지 않게 취소
@@ -74,7 +60,6 @@ export default function ReportsPage() {
 
   return (
     <div className="report-page">
-      <p className="report-crumb">제보 관리 <span aria-hidden="true">/</span> 제보 관리</p>
       <h1>제보 관리</h1>
       <p className="report-lead">등록된 사용자 제보를 확인하고 검토 및 집계 반영 상태를 관리할 수 있어요.</p>
 
@@ -100,7 +85,7 @@ export default function ReportsPage() {
         <label>제보 ID<input {...field('reportId')} placeholder="제보 ID를 입력하세요" maxLength={40} /></label>
         <label>시작일<input type="date" {...field('from')} /></label>
         <label>종료일<input type="date" {...field('to')} /></label>
-        <button type="submit" className="primary">조회</button>
+        <button type="submit" className="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zm5-1.5L21 21" /></svg>조회</button>
         <div className="report-filters">
           <Chips legend="처리 상태" labels={STATUS_LABELS} value={form.status}
             onSelect={(status) => apply({ ...form, status })} />
@@ -118,13 +103,24 @@ export default function ReportsPage() {
             <h2>사용자 제보 내역</h2>
             <p className="report-sub">검색 조건에 해당하는 제보를 확인하고 필요한 제보를 검토할 수 있어요. · 총 {data?.totalCount ?? 0}건</p>
           </div>
-          <span className="report-sort">최신 제보순</span>
+          <div className="report-selects">
+            <select aria-label="목록 보기" value={query.status} onChange={(e) => apply({ ...form, status: e.target.value })}>
+              <option value="">기본 목록</option>
+              <option value="VALID">정상 반영 목록</option>
+              <option value="PENDING">검토 필요 목록</option>
+              <option value="EXCLUDED">집계 제외 목록</option>
+            </select>
+            <select aria-label="정렬" value={query.sort} onChange={(e) => apply({ ...form, sort: e.target.value })}>
+              <option value="">최신 제보순</option>
+              <option value="OLDEST">오래된 제보순</option>
+            </select>
+          </div>
         </header>
         <div className="report-table">
           <table>
             <thead>
               <tr>
-                {['제보 ID', '카페명', '제보 일시 ↓', '제보 혼잡도', '좌석 여유', '소음', '방문 인원', '처리 상태', ''].map((title, i) => (
+                {['제보 ID', '카페명', query.sort === 'OLDEST' ? '제보 일시 ↑' : '제보 일시 ↓', '제보 혼잡도', '좌석 여유', '소음', '방문 인원', '처리 상태', ''].map((title, i) => (
                   <th key={i} scope="col">{title}</th>
                 ))}
               </tr>
@@ -148,21 +144,12 @@ export default function ReportsPage() {
             </tbody>
           </table>
         </div>
-        <nav className="report-pages" aria-label="페이지">
-          <button type="button" disabled={query.page === 0} onClick={() => setQuery({ ...query, page: query.page - 1 })}>이전</button>
-          {pageNumbers(query.page + 1, totalPages).map((n, i) => (n === null
-            ? <span key={`gap${i}`}>…</span>
-            : (
-              <button key={n} type="button" aria-current={n === query.page + 1 ? 'page' : undefined}
-                onClick={() => setQuery({ ...query, page: n - 1 })}>{n}</button>
-            )))}
-          <button type="button" disabled={query.page + 1 >= totalPages} onClick={() => setQuery({ ...query, page: query.page + 1 })}>다음</button>
-        </nav>
+        <Pagination page={query.page} totalPages={totalPages} onChange={(page) => setQuery({ ...query, page })} />
       </section>
 
       <p className="report-rule">
         <strong>집계 반영 기준</strong>
-        최근 60분 이내 정상 반영(VALID) 제보만 현재 혼잡도 계산에 사용돼요. 검토 필요 및 집계 제외 제보는 혼잡도 집계에서 제외됩니다.
+        최근 60분 이내 정상 반영 제보만 현재 혼잡도 계산에 사용돼요. 검토 필요 및 집계 제외 제보는 혼잡도 집계에서 제외됩니다.
       </p>
 
       {selected && (

@@ -133,6 +133,7 @@ tasks.register<Test>(adminReportPostgresTask) {
     classpath = sourceSets["test"].runtimeClasspath
     filter {
         includeTestsMatching("com.beentteum.admin.report.AdminReportPostgresTest")
+        includeTestsMatching("com.beentteum.admin.report.AdminConsolePostgresTest")
     }
     useJUnitPlatform {
         includeTags("db")

@@ -71,7 +71,7 @@ class AdminReportServiceTest {
 
     @Test
     void reportCodeIsAcceptedAsSearchValue() {
-        Search search = new Search(null, "RPT-20261019-0842", null, null, null, null, null, null);
+        Search search = new Search(null, "RPT-20261019-0842", null, null, null, null, null, null, null);
 
         service.search(search);
 
@@ -80,7 +80,7 @@ class AdminReportServiceTest {
 
     @Test
     void badReportIdIsRejected() {
-        assertError(() -> service.search(new Search(null, "abc", null, null, null, null, null, null)),
+        assertError(() -> service.search(new Search(null, "abc", null, null, null, null, null, null, null)),
                 ErrorCode.INVALID_INPUT_VALUE);
     }
 
@@ -92,7 +92,7 @@ class AdminReportServiceTest {
     @Test
     void reversedPeriodIsRejected() {
         Search search = new Search(null, null, java.time.LocalDate.of(2026, 12, 2),
-                java.time.LocalDate.of(2026, 12, 1), null, null, null, null);
+                java.time.LocalDate.of(2026, 12, 1), null, null, null, null, null);
 
         assertError(() -> service.search(search), ErrorCode.INVALID_INPUT_VALUE);
     }

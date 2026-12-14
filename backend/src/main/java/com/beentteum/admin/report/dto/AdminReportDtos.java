@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -14,11 +16,22 @@ public final class AdminReportDtos {
     private AdminReportDtos() {
     }
 
+    private static final DateTimeFormatter CODE_DATE =
+            DateTimeFormatter.ofPattern("yyyyMMdd").withZone(ZoneId.of("Asia/Seoul"));
+
+    /** 화면 표시용 제보 ID: RPT-제보일(KST)-ID */
+    public static String reportCode(Instant reportedAt, long reportId) {
+        return "RPT-%s-%04d".formatted(CODE_DATE.format(reportedAt), reportId);
+    }
+
     /** 처리 상태. 화면: 정상 반영 / 검토 필요 / 집계 제외 */
     public enum ReportStatus { VALID, PENDING, EXCLUDED }
 
     /** 혼잡도. 화면: 여유 / 보통 / 혼잡 */
     public enum Congestion { LOW, NORMAL, HIGH }
+
+    /** 목록 정렬. 기본은 최신 제보순 */
+    public enum Sort { LATEST, OLDEST }
 
     /** 목록 검색 조건. from/to 는 KST 날짜(yyyy-MM-dd, 둘 다 포함) */
     public record Search(
@@ -29,7 +42,8 @@ public final class AdminReportDtos {
             ReportStatus status,
             Congestion congestion,
             @Min(0) Integer page,
-            @Min(1) @Max(100) Integer size
+            @Min(1) @Max(100) Integer size,
+            Sort sort
     ) {
         public Search {
             cafeName = cafeName == null ? "" : cafeName.strip();

@@ -11,6 +11,8 @@ import SignupCompletePage from './features/auth/pages/SignupCompletePage'
 import HomePage from './features/home/pages/HomePage'
 import QrAuthPage from './features/fieldauth/pages/QrAuthPage'
 import ReportsPage from './features/admin-report/ReportsPage'
+import AnalysisPage from './features/admin-analysis/AnalysisPage'
+import AuditLogPage from './features/admin-audit/AuditLogPage'
 
 import AdminLayout from './features/admin/components/AdminLayout'
 import AdminRoute from './features/admin/AdminRoute'
@@ -39,6 +41,8 @@ export default function App() {
             <Route element={<AdminLayout />}>
               <Route index element={<AdminLandingPage />} />
               <Route path="reports" element={<ReportsPage />} />
+              <Route path="analysis" element={<AnalysisPage />} />
+              <Route path="audit-logs" element={<AuditLogPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

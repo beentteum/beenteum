@@ -99,8 +99,18 @@ class AdminReportPostgresTest {
                 Map.of("id", adminId), String.class)).isEqualTo("EXCLUDED");
     }
 
+    @Test
+    void listSortsOldestFirstWhenAsked() {
+        var latest = repository.find(search(null), null).stream().map(Item::reportId).toList();
+        var oldest = new Search(tag, null, DAY, DAY, null, null, null, null,
+                com.beentteum.admin.report.dto.AdminReportDtos.Sort.OLDEST);
+
+        assertThat(repository.find(oldest, null)).extracting(Item::reportId)
+                .containsExactlyElementsOf(latest.reversed());
+    }
+
     private Search search(ReportStatus status) {
-        return new Search(tag, null, DAY, DAY, status, null, null, null);
+        return new Search(tag, null, DAY, DAY, status, null, null, null, null);
     }
 
     private long report(long cafeId, String status, String congestion, String at) {

@@ -1,5 +1,6 @@
 package com.beentteum.admin.report.repository;
 
+import com.beentteum.admin.report.dto.AdminReportDtos;
 import com.beentteum.admin.report.dto.AdminReportDtos.Detail;
 import com.beentteum.admin.report.dto.AdminReportDtos.Item;
 import com.beentteum.admin.report.dto.AdminReportDtos.Search;
@@ -9,7 +10,6 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +22,6 @@ import org.springframework.stereotype.Repository;
 public class AdminReportRepository {
 
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
-    private static final DateTimeFormatter CODE_DATE = DateTimeFormatter.ofPattern("yyyyMMdd").withZone(KST);
 
     private static final String COLUMNS = """
             r.report_id, r.cafe_id, c.name, r.reported_at, r.congestion,
@@ -41,7 +40,7 @@ public class AdminReportRepository {
         String where = where(search, reportId, params);
         params.addValue("limit", search.size()).addValue("offset", (long) search.page() * search.size());
         return jdbc.query("SELECT " + COLUMNS + " FROM reports r JOIN cafes c ON c.cafe_id = r.cafe_id"
-                        + where + " ORDER BY r.reported_at DESC, r.report_id DESC LIMIT :limit OFFSET :offset",
+                        + where + order(search) + " LIMIT :limit OFFSET :offset",
                 params, (row, n) -> item(row));
     }
 
@@ -135,7 +134,7 @@ public class AdminReportRepository {
     private Item item(ResultSet row) throws SQLException {
         long id = row.getLong("report_id");
         Instant reportedAt = instant(row, "reported_at");
-        return new Item(Long.toString(id), "RPT-%s-%04d".formatted(CODE_DATE.format(reportedAt), id),
+        return new Item(Long.toString(id), AdminReportDtos.reportCode(reportedAt, id),
                 Long.toString(row.getLong("cafe_id")), row.getString("name"), reportedAt,
                 row.getString("congestion"), row.getString("seat_availability"), row.getString("noise_level"),
                 row.getString("party_size"), row.getString("status"));
@@ -143,5 +142,11 @@ public class AdminReportRepository {
 
     private Instant instant(ResultSet row, String column) throws SQLException {
         return row.getObject(column, OffsetDateTime.class).toInstant();
+    }
+
+    private static String order(Search search) {
+        return search.sort() == AdminReportDtos.Sort.OLDEST
+                ? " ORDER BY r.reported_at ASC, r.report_id ASC"
+                : " ORDER BY r.reported_at DESC, r.report_id DESC";
     }
 }
