@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -128,4 +128,28 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 exception, body, headers, status, request
         );
     }
+
+@Override
+protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+        MaxUploadSizeExceededException exception,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+) {
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatusCode.valueOf(413),
+            "업로드 요청의 최대 허용 크기를 초과했습니다."
+    );
+
+    problem.setProperty(
+            "code",
+            "FILE_SIZE_EXCEEDED"
+    );
+
+    return ResponseEntity
+            .status(413)
+            .headers(headers)
+            .body(problem);
+}
+
 }

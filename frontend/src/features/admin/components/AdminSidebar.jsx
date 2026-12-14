@@ -4,7 +4,7 @@ import AdminIcon from './AdminIcon'
 // 경로 및 담당자 확정 후 해당 메뉴의 enabled를 true로 변경한다.
 const menus = [
   { to: '/admin/dashboard', label: '대시보드', icon: 'dashboard', enabled: false },
-  { to: '/admin/spaces', label: '공간 정보 관리', icon: 'space', enabled: false },
+  { to: '/admin/spaces', label: '공간 정보 관리', icon: 'space', enabled: true },
   { to: '/admin/space-data', label: '공간 상태 데이터 관리', icon: 'data', enabled: false },
   { to: '/admin/analysis', label: '공간 상태 분석 / 혼잡도 관리', icon: 'analysis', enabled: true },
   { to: '/admin/reports', label: '제보 관리', icon: 'report', enabled: true },

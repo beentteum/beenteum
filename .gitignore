@@ -9,3 +9,5 @@
 .vscode/
 .DS_Store
 Thumbs.db
+# Local cafe image storage
+/backend/uploads/
