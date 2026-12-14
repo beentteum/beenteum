@@ -45,6 +45,21 @@ export function formatDate(value) {
     .replace(/\.$/, '')
 }
 
+/** ISO 8601 → YYYY-MM-DD HH:mm (한국 시간 기준) */
+export function formatDateTime(value) {
+  const date = new Date(value ?? '')
+
+  if (!value || Number.isNaN(date.getTime())) {
+    return '-'
+  }
+
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul',
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(date)
+}
+
 /**
  * 도로명 주소를 우선 표시한다.
  */

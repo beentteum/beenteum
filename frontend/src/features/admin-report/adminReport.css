@@ -102,3 +102,4 @@
 .report-page form.report-card.report-search > button.primary { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: auto; min-width: 104px; height: 48px; padding: 0 24px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
 .report-page form.report-search > button.primary svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .report-page form.report-card.report-search label input, .report-page form.report-card.report-search label select, .report-page form.report-card.report-search .audit-period input { box-sizing: border-box; height: 48px; }
+.report-page a { color: var(--espresso); font-size: 12px; line-height: 16px; }

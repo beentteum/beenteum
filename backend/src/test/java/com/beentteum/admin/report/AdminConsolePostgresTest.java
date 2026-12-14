@@ -9,8 +9,10 @@ import com.beentteum.admin.analysis.AdminAnalysisRepository;
 import com.beentteum.admin.analysis.AdminAnalysisService;
 import com.beentteum.admin.audit.AdminAuditDtos;
 import com.beentteum.admin.audit.AdminAuditRepository;
+import com.beentteum.admin.user.AdminUserRepository;
 import com.beentteum.audit.repository.AuditLogRepository;
 import com.beentteum.common.exception.BusinessException;
+import com.beentteum.common.security.Role;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
@@ -89,6 +91,21 @@ class AdminConsolePostgresTest {
 
         assertThat(repository.find(search)).extracting(item -> item.after().get("status").asString())
                 .containsExactly("EXCLUDED", "VALID");
+    }
+
+    @Test
+    void userListFiltersByRoleAndMasksEmail() {
+        AdminUserRepository repository = new AdminUserRepository(jdbc);
+        var search = new AdminUserRepository.Search(tag, Role.ADMIN, null, null);
+
+        var items = repository.find(search);
+
+        assertThat(items).hasSize(1);
+        assertThat(items.getFirst().email()).isEqualTo("qa***@example.test");
+        assertThat(items.getFirst().reportCount()).isEqualTo(1);
+        assertThat(repository.count(search)).isEqualTo(1);
+        assertThat(repository.count(new AdminUserRepository.Search(tag, Role.USER, null, null))).isZero();
+        assertThat(repository.summary().admins()).isPositive();
     }
 
     @Test

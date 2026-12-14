@@ -2,6 +2,7 @@
 import {
   REGISTRATION_STATUS_LABELS,
 } from '../mocks/adminCafeMock'
+import AdminIcon from '../../admin/components/AdminIcon'
 
 /**
  * 관리자 카페 목록 검색 및 필터 컴포넌트
@@ -45,25 +46,28 @@ export default function CafeSearchFilter({
         {/* 검색어 */}
         <div className="admin-cafe-filter__field admin-cafe-filter__field--keyword">
           <label htmlFor="admin-cafe-keyword">
-            검색어
+            카페명 또는 주소 검색
           </label>
 
+          <span className="admin-cafe-filter__search">
           <input
             id="admin-cafe-keyword"
             name="q"
             type="search"
             value={filters.q ?? ''}
             onChange={handleChange}
-            placeholder="카페명 또는 주소를 입력하세요."
+            placeholder="검색어를 입력하세요"
             maxLength={200}
             disabled={isLoading}
           />
+            <AdminIcon name="search" />
+          </span>
         </div>
 
         {/* 지역 */}
         <div className="admin-cafe-filter__field">
           <label htmlFor="admin-cafe-region">
-            지역
+            지역 선택
           </label>
 
           <select
@@ -117,8 +121,6 @@ export default function CafeSearchFilter({
             ))}
           </select>
         </div>
-      </div>
-
       {/* 검색 및 초기화 버튼 */}
       <div className="admin-cafe-filter__actions">
         <button
@@ -135,8 +137,10 @@ export default function CafeSearchFilter({
           className="admin-cafe-button admin-cafe-button--primary"
           disabled={isLoading}
         >
+          <AdminIcon name="search" />
           {isLoading ? '조회 중...' : '조회'}
         </button>
+      </div>
       </div>
     </form>
   )
