@@ -16,7 +16,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
+import com.beentteum.admin.config.CafeImageStorageProperties;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -38,9 +38,16 @@ public class SecurityConfig {
 
     private static final String ADMIN_ENDPOINTS = "/api/admin/**";
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtTokenProvider jwtTokenProvider,
-                                                   SecurityErrorHandler securityErrorHandler) throws Exception {
+@Bean
+public SecurityFilterChain securityFilterChain(
+        HttpSecurity http,
+        JwtTokenProvider jwtTokenProvider,
+        SecurityErrorHandler securityErrorHandler,
+        CafeImageStorageProperties imageProperties
+) throws Exception {
+        String imageUrlPrefix = imageProperties.getUrlPrefix()
+        .strip()
+        .replaceAll("/+$", "");
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
@@ -49,14 +56,20 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .anonymous(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/cafes").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/cafes/comparison").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/cafes/*").permitAll()
-                        .requestMatchers(ADMIN_ENDPOINTS).hasRole(Role.ADMIN.name())
-			.requestMatchers(HttpMethod.GET, "/api/home/summary").permitAll()
-                        .anyRequest().authenticated())
+
+.authorizeHttpRequests(auth -> auth
+        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+        .requestMatchers(HttpMethod.GET, "/api/cafes").permitAll()
+        .requestMatchers(HttpMethod.GET, "/api/cafes/comparison").permitAll()
+        .requestMatchers(HttpMethod.GET, "/api/cafes/*").permitAll()
+        .requestMatchers(ADMIN_ENDPOINTS).hasRole(Role.ADMIN.name())
+        .requestMatchers(HttpMethod.GET, "/api/home/summary").permitAll()
+        .requestMatchers(
+                HttpMethod.GET,
+                imageUrlPrefix + "/*/*"
+        ).permitAll()
+        .anyRequest().authenticated())
+
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(securityErrorHandler)
                         .accessDeniedHandler(securityErrorHandler))

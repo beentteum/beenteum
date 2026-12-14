@@ -1,0 +1,8 @@
+.admin-cafe-page__notice.admin-cafe-page__notice--warning {
+  background: #FAEFD9;
+  border: 1px solid #D99A1E;
+  color: #8A5C0A;
+}
+.admin-cafe-page__notice.admin-cafe-page__notice--warning button {
+  color: inherit;
+}
