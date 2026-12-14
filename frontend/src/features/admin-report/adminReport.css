@@ -1,6 +1,6 @@
-/* 색은 관리자 콘솔 와이어프레임 기준(사용자 화면의 espresso 톤과 다름) */
-.report-page, .report-panel { --r-dark: #31343c; --r-line: #e5e7eb; --r-soft: #f8f9fa; --r-sub: #6b7280; --r-teal: #0f766e; color: #1f2328; }
-.report-page { width: 100%; min-height: 100%; padding: 28px 24px; background: var(--r-soft); text-align: left; }
+/* 색은 팀 테마(index.css 의 --espresso, --crema 등)를 쓴다. 상태 배지만 의미색 */
+.report-page, .report-panel { --r-dark: var(--espresso); --r-line: var(--foam); --r-soft: var(--milk); --r-sub: var(--mocha); --r-accent: var(--crema); color: var(--ink); }
+.report-page { width: 100%; text-align: left; }
 .report-page h1 { margin: 4px 0; font-size: 24px; }
 .report-page h2 { margin: 24px 0 2px; font-size: 17px; }
 .report-crumb, .report-sub { margin: 0 0 10px; font-size: 12px; color: var(--r-sub); }
@@ -21,7 +21,7 @@
 .report-search { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
 .report-search label, .report-panel label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: var(--r-sub); }
 .report-search label.wide { flex: 1 1 260px; }
-.report-search input, .report-panel select, .report-panel textarea { border: 1px solid var(--r-line); border-radius: 6px; padding: 8px 10px; font-weight: 400; color: #1f2328; background: #fff; }
+.report-search input, .report-panel select, .report-panel textarea { border: 1px solid var(--r-line); border-radius: 6px; padding: 8px 10px; font-weight: 400; color: var(--ink); background: #fff; }
 .report-search > button.primary { padding: 9px 30px; }
 .report-filters { width: 100%; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; border-top: 1px solid var(--r-line); padding-top: 14px; }
 .report-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
@@ -35,8 +35,8 @@
 .report-table table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
 .report-table th, .report-table td { padding: 14px 12px; border-bottom: 1px solid var(--r-line); text-align: left; }
 .report-table th { background: var(--r-soft); font-size: 12px; color: var(--r-sub); }
-.report-code { color: #2563a8; }
-.report-page .report-link { border: 0; padding: 0; background: none; color: var(--r-teal); font-weight: 600; text-decoration: underline; }
+.report-code { font-weight: 600; color: var(--r-dark); }
+.report-page .report-link { border: 0; padding: 0; background: none; color: var(--r-dark); font-weight: 600; text-decoration: underline; }
 .report-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center; padding: 16px; }
 
 .report-badge { display: inline-block; padding: 3px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #eef0f3; white-space: nowrap; }
@@ -46,15 +46,15 @@
 .report-badge.PENDING, .report-badge.NORMAL { background: #fff3e0; color: #b45309; }
 .report-badge.EXCLUDED, .report-badge.HIGH { background: #fdecee; color: #b42318; }
 
-.report-rule { display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 16px 20px; border: 1px solid #cfe7e2; border-radius: 8px; background: #f0f9f7; font-size: 13px; color: var(--r-sub); }
-.report-rule strong { color: var(--r-teal); }
+.report-rule { display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 16px 20px; border: 1px solid var(--r-accent); border-radius: 8px; background: #fff; font-size: 13px; color: var(--r-sub); }
+.report-rule strong { color: var(--r-dark); }
 .report-note { margin: 8px 0 0; font-size: 12px; color: var(--r-sub); }
 .report-error { color: #b42318; }
 
 .report-panel { margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(520px, 100%); border: 0; padding: 0 24px; overflow-y: auto; background: #fff; }
 .report-panel::backdrop { background: rgb(0 0 0 / .25); }
 .report-panel > header { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin: 0 -24px; padding: 24px 24px 16px; border-bottom: 1px solid var(--r-line); }
-.report-panel > header small { font-size: 12px; font-weight: 600; color: var(--r-teal); }
+.report-panel > header small { font-size: 12px; font-weight: 600; color: var(--r-sub); }
 .report-panel h2 { margin: 6px 0 0; font-size: 21px; }
 .report-panel .report-close { border: 0; font-size: 18px; }
 .report-panel section { padding: 20px 0; border-bottom: 1px solid var(--r-line); }
