@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
       if (result.user?.role !== 'ADMIN') {
         setSubmitError('USER 권한 계정은 관리자 페이지에 접속할 수 없습니다.')
       } else {
-        navigate('/')
+        navigate('/admin', { replace: true })
       }
     } catch (error) {
       setSubmitError(error.status ? error.message : toAuthError(error))
