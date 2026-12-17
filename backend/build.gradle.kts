@@ -85,7 +85,9 @@ tasks.withType<Test>().matching {
     it.name != adminCafePostgisTask &&
     it.name != adminCafeServicePostgisTask &&
     it.name != adminCafeImagePostgisTask &&
-    it.name != adminCafeImageServicePostgisTask
+    it.name != adminCafeImageServicePostgisTask &&
+    it.name != "adminCafeMigrationUpgradeTest" &&
+    it.name != "adminCafeComparisonConcurrencyTest"
 }.configureEach {
     useJUnitPlatform {
         excludeTags("db")
@@ -293,5 +295,27 @@ tasks.register<Test>(comparisonItemPostgresTask) {
     useJUnitPlatform {
         includeTags("db")
     }
+    outputs.upToDateWhen { false }
+}
+
+// Explicit DB-only test: V3 fixtures followed by the real V4 migration.
+tasks.register<Test>("adminCafeMigrationUpgradeTest") {
+    description = "Verifies V3 legacy data preservation and V4 region backfill in an isolated schema."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    filter { includeTestsMatching("com.beentteum.admin.migration.AdminCafeMigrationUpgradeTest") }
+    useJUnitPlatform { includeTags("db") }
+    outputs.upToDateWhen { false }
+}
+
+// Real cross-service transaction and row-lock regression tests.
+tasks.register<Test>("adminCafeComparisonConcurrencyTest") {
+    description = "Verifies administrator and comparison item service concurrency in isolated PostgreSQL schemas."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    filter { includeTestsMatching("com.beentteum.admin.service.AdminCafeComparisonConcurrencyTest") }
+    useJUnitPlatform { includeTags("db") }
     outputs.upToDateWhen { false }
 }
