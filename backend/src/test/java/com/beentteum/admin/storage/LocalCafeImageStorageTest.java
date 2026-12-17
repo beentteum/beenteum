@@ -58,6 +58,8 @@ class LocalCafeImageStorageTest {
     @TempDir
     Path tempDir;
 
+    private Path realTempDir;
+
     private Path uploadRoot;
 
     private LocalCafeImageStorage storage;
@@ -65,9 +67,11 @@ class LocalCafeImageStorageTest {
     private AdminCafeImageValidator validator;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws IOException {
 
-        uploadRoot = tempDir.resolve("cafes");
+        // Resolve only the JUnit-owned temporary directory, not storage paths.
+        realTempDir = tempDir.toRealPath();
+        uploadRoot = realTempDir.resolve("cafes");
 
         storage = createStorage(
                 uploadRoot,
@@ -658,7 +662,7 @@ class LocalCafeImageStorageTest {
 
         LocalCafeImageStorage customStorage =
                 createStorage(
-                        tempDir.resolve("custom"),
+                        realTempDir.resolve("custom"),
                         "/media/cafes"
                 );
 
@@ -686,7 +690,7 @@ class LocalCafeImageStorageTest {
 
         LocalCafeImageStorage customStorage =
                 createStorage(
-                        tempDir.resolve("custom"),
+                        realTempDir.resolve("custom"),
                         "/uploads/cafes/"
                 );
 
@@ -724,7 +728,7 @@ class LocalCafeImageStorageTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> createStorage(
-                        tempDir.resolve("custom"),
+                        realTempDir.resolve("custom"),
                         prefix
                 )
         );
@@ -733,6 +737,25 @@ class LocalCafeImageStorageTest {
     // ==================================================
     // 테스트 보조 메서드
     // ==================================================
+
+    @Test
+    void rejectsSymbolicLinkInUploadDirectoryChain() throws IOException {
+        Path actualDirectory = Files.createDirectory(realTempDir.resolve("actual"));
+        Path link = realTempDir.resolve("linked");
+        try {
+            Files.createSymbolicLink(link, actualDirectory);
+        } catch (UnsupportedOperationException | IOException | SecurityException exception) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false,
+                    "Symbolic link creation unavailable: " + exception.getClass().getSimpleName());
+        }
+
+        LocalCafeImageStorage linkedStorage = createStorage(link.resolve("cafes"), URL_PREFIX);
+        MockMultipartFile file = jpegFile();
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> linkedStorage.store(1L, file, validator.validateReplacement(file)));
+        assertEquals(ErrorCode.INTERNAL_SERVER_ERROR, exception.getErrorCode());
+        assertFalse(Files.exists(actualDirectory.resolve("cafes")));
+    }
 
     private LocalCafeImageStorage createStorage(
             Path root,

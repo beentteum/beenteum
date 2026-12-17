@@ -1,5 +1,6 @@
-
 package com.beentteum.admin.repository;
+
+import com.beentteum.admin.support.AdminCafeTestDatabase;
 
 import com.beentteum.admin.dto.AdminCafeImageResponse;
 import com.beentteum.admin.model.CafeImageType;
@@ -17,7 +18,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
@@ -26,9 +26,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("db")
 class AdminCafeImageRepositoryPostgisTest {
 
-    private static final String DB_URL =
-            "jdbc:postgresql://localhost:5432/"
-            + "beentteum_admin_cafe_test";
 
     private JdbcTemplate jdbcTemplate;
 
@@ -44,38 +41,12 @@ class AdminCafeImageRepositoryPostgisTest {
     @BeforeEach
     void setUp() {
 
-        String password = System.getenv(
-                "ADMIN_CAFE_TEST_DB_PASSWORD"
-        );
-
-        assertNotNull(
-                password,
-                "ADMIN_CAFE_TEST_DB_PASSWORD 환경변수가 필요합니다."
-        );
-
-        DriverManagerDataSource dataSource =
-                new DriverManagerDataSource();
-
-        dataSource.setDriverClassName(
-                "org.postgresql.Driver"
-        );
-
-        dataSource.setUrl(DB_URL);
-        dataSource.setUsername("postgres");
-        dataSource.setPassword(password);
+        var dataSource = AdminCafeTestDatabase.connect();
 
         jdbcTemplate = new JdbcTemplate(dataSource);
 
         repository = new AdminCafeImageRepository(
                 new NamedParameterJdbcTemplate(dataSource)
-        );
-
-        assertEquals(
-                "beentteum_admin_cafe_test",
-                jdbcTemplate.queryForObject(
-                        "SELECT current_database()",
-                        String.class
-                )
         );
 
         transactionManager =
@@ -86,31 +57,9 @@ class AdminCafeImageRepositoryPostgisTest {
                         new DefaultTransactionDefinition()
                 );
 
-        List<Long> cafeIds = jdbcTemplate.queryForList(
-                """
-                SELECT c.cafe_id
-                FROM cafes c
-                WHERE c.status = 'ACTIVE'
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM cafe_images i
-                      WHERE i.cafe_id = c.cafe_id
-                  )
-                ORDER BY c.cafe_id
-                LIMIT 2
-                FOR UPDATE OF c
-                """,
-                Long.class
-        );
-
-        assertTrue(
-                cafeIds.size() >= 2,
-                "이미지가 없는 활성 테스트 카페가 "
-                + "2개 이상 필요합니다."
-        );
-
-        cafeId = cafeIds.get(0);
-        otherCafeId = cafeIds.get(1);
+        String prefix = "ImgRepoTest-" + UUID.randomUUID() + "-";
+        cafeId = AdminCafeTestDatabase.insertCafe(jdbcTemplate, prefix + "A");
+        otherCafeId = AdminCafeTestDatabase.insertCafe(jdbcTemplate, prefix + "B");
     }
 
     @AfterEach
