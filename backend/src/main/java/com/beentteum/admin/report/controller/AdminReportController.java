@@ -5,6 +5,7 @@ import com.beentteum.admin.report.dto.AdminReportDtos.Page;
 import com.beentteum.admin.report.dto.AdminReportDtos.Search;
 import com.beentteum.admin.report.dto.AdminReportDtos.StatusChange;
 import com.beentteum.admin.report.service.AdminReportService;
+import com.beentteum.admin.validation.AdminCafeAccessValidator;
 import com.beentteum.common.response.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,18 +23,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminReportController {
 
     private final AdminReportService service;
+    private final AdminCafeAccessValidator accessValidator;
 
-    public AdminReportController(AdminReportService service) {
+    public AdminReportController(AdminReportService service, AdminCafeAccessValidator accessValidator) {
         this.service = service;
+        this.accessValidator = accessValidator;
     }
 
     @GetMapping
-    public ApiResponse<Page> search(@Valid @ModelAttribute Search search) {
+    public ApiResponse<Page> search(@AuthenticationPrincipal String userId,
+                                    @Valid @ModelAttribute Search search) {
+        accessValidator.validateAdmin(userId);
         return ApiResponse.success(service.search(search));
     }
 
     @GetMapping("/{reportId}")
-    public ApiResponse<Detail> detail(@PathVariable long reportId) {
+    public ApiResponse<Detail> detail(@AuthenticationPrincipal String userId, @PathVariable long reportId) {
+        accessValidator.validateAdmin(userId);
         return ApiResponse.success(service.detail(reportId));
     }
 

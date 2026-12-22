@@ -42,15 +42,6 @@ class CongestionCalculatorTest {
         assertThat(CongestionCalculator.expected(reports, monday.plusDays(1), 14).samples()).isZero();
     }
 
-    @Test
-    void regionComesFromTheAddress() {
-        assertThat(AdminAnalysisService.region("서울 성동구 왕십리로 222")).isEqualTo("서울 성동구");
-        assertThat(AdminAnalysisService.region("서울특별시 마포구 동교로 1")).isEqualTo("서울 마포구");
-        assertThat(AdminAnalysisService.region("부산광역시 해운대구")).isEqualTo("부산광역시 해운대구");
-        assertThat(AdminAnalysisService.region("주소 미상")).isNull();
-        assertThat(AdminAnalysisService.region(null)).isNull();
-    }
-
     private static Report report(String level, int minutesAgo) {
         return new Report(1, level, REF.minusSeconds(minutesAgo * 60L));
     }

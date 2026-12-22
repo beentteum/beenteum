@@ -23,8 +23,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
@@ -51,7 +49,7 @@ public class AdminAnalysisService {
         String keyword = search.q().toLowerCase();
         List<CafeState> states = cafes.stream()
                 .filter(cafe -> cafe.name().toLowerCase().contains(keyword))
-                .filter(cafe -> search.region().isEmpty() || search.region().equals(region(cafe.address())))
+                .filter(cafe -> search.region().isEmpty() || search.region().equals(cafe.region()))
                 .map(cafe -> state(cafe, reports.getOrDefault(cafe.id(), List.of()), ref))
                 .filter(state -> matches(state, search.level()))
                 .sorted(Comparator.comparing(CafeState::lastReportedAt,
@@ -60,7 +58,7 @@ public class AdminAnalysisService {
         List<CafeState> items = states.stream()
                 .skip((long) search.page() * search.size()).limit(search.size()).toList();
         List<Option> options = cafes.stream()
-                .map(cafe -> new Option(Long.toString(cafe.id()), cafe.name(), region(cafe.address()))).toList();
+                .map(cafe -> new Option(Long.toString(cafe.id()), cafe.name(), cafe.region())).toList();
         List<String> regions = options.stream().map(Option::region).filter(Objects::nonNull)
                 .distinct().sorted().toList();
         return new Page(ref.toInstant(), items, search.page(), search.size(), states.size(), options, regions);
@@ -88,22 +86,6 @@ public class AdminAnalysisService {
             return new Weekday(day, CongestionCalculator.mostFrequent(sameDay), sameDay.size());
         }).toList();
         return new Detail(ref.toInstant(), state(cafe, untilRef, ref), hourly, weekdays);
-    }
-
-    private static final Pattern REGION = Pattern.compile("^(\\S+)\\s+(\\S+[구군])(\\s|$)");
-
-    /** 주소의 "시·도 자치구". 확인할 수 없으면 null */
-    // shortcut: 주소 문자열에서 읽는다, V4 의 sido/sigungu 가 dev 에 들어오면 그 컬럼으로 바꿄
-    static String region(String address) {
-        if (address == null) {
-            return null;
-        }
-        Matcher match = REGION.matcher(address.strip());
-        if (!match.find()) {
-            return null;
-        }
-        String city = match.group(1).replace("특별시", "").replaceAll("^서울시$", "서울");
-        return city + " " + match.group(2);
     }
 
     private static ZonedDateTime reference(LocalDate date, Integer hour) {

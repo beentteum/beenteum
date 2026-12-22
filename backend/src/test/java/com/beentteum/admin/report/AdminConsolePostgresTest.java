@@ -127,6 +127,23 @@ class AdminConsolePostgresTest {
                 .isInstanceOf(BusinessException.class);
     }
 
+    @Test
+    void analysisRegionComesFromSigunguColumn() {
+        var repository = new AdminAnalysisRepository(jdbc);
+        // V4 트리거가 주소에서 sigungu 를 채운다. 분석 지역은 "서울 " 접두어 없는 그 값이다.
+        jdbc.update("UPDATE cafes SET status = 'ACTIVE', address = '서울특별시 마포구 월드컵북로 1'"
+                + " WHERE cafe_id = :id", Map.of("id", cafeId));
+        assertThat(region(repository)).isEqualTo("마포구");
+
+        // 서울 밖 주소는 sigungu 가 비므로 지역이 없다(주소 문자열을 읽던 방식은 "부산광역시 해운대구" 로 돌려줬다)
+        jdbc.update("UPDATE cafes SET address = '부산광역시 해운대구 1' WHERE cafe_id = :id", Map.of("id", cafeId));
+        assertThat(region(repository)).isNull();
+    }
+
+    private String region(AdminAnalysisRepository repository) {
+        return repository.activeCafes().stream().filter(c -> c.id() == cafeId).findFirst().orElseThrow().region();
+    }
+
     private long insert(String sql, Map<String, ?> params) {
         return jdbc.queryForObject(sql, params, Long.class);
     }
