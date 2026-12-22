@@ -51,19 +51,6 @@ export default function CafePagination({
     (_, index) => groupStart + index,
   )
 
-  // 현재 표시 중인 데이터 범위
-  const startItem = hasItems
-    ? Math.min(
-        page * size + 1,
-        totalElements,
-      )
-    : 0
-
-  const endItem = Math.min(
-    (page + 1) * size,
-    totalElements,
-  )
-
   function handlePageChange(nextPage) {
     if (
       isLoading ||
@@ -94,43 +81,11 @@ export default function CafePagination({
 
   return (
     <div className="admin-cafe-pagination">
-      {/* 현재 표시 범위 */}
-      <div className="admin-cafe-pagination__info">
-        {isLoading ? (
-          <span>조회 중...</span>
-        ) : (
-          <span>
-            전체{' '}
-            {totalElements.toLocaleString('ko-KR')}
-            개 중{' '}
-            {startItem.toLocaleString('ko-KR')}
-            -
-            {endItem.toLocaleString('ko-KR')}
-            개 표시
-          </span>
-        )}
-      </div>
-
       {/* 페이지 이동 */}
       <nav
         className="admin-cafe-pagination__navigation"
         aria-label="카페 목록 페이지 이동"
       >
-        {/* 첫 페이지 */}
-        <button
-          type="button"
-          className="admin-cafe-pagination__button"
-          aria-label="첫 페이지"
-          disabled={
-            isLoading || !hasPrevious
-          }
-          onClick={() =>
-            handlePageChange(0)
-          }
-        >
-          «
-        </button>
-
         {/* 이전 페이지 */}
         <button
           type="button"
@@ -187,24 +142,11 @@ export default function CafePagination({
           ›
         </button>
 
-        {/* 마지막 페이지 */}
-        <button
-          type="button"
-          className="admin-cafe-pagination__button"
-          aria-label="마지막 페이지"
-          disabled={
-            isLoading || !hasNext
-          }
-          onClick={() =>
-            handlePageChange(totalPages - 1)
-          }
-        >
-          »
-        </button>
       </nav>
 
       {/* 페이지당 표시 개수 */}
       <div className="admin-cafe-pagination__size">
+        <span aria-hidden="true">표시 개수:</span>
         <select
           aria-label="페이지당 표시 개수"
           value={size}

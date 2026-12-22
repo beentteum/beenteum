@@ -3,14 +3,14 @@ import AdminIcon from './AdminIcon'
 
 // 경로 및 담당자 확정 후 해당 메뉴의 enabled를 true로 변경한다.
 const menus = [
-  { to: '/admin/dashboard', label: '대시보드', icon: 'dashboard', enabled: false },
+  { to: '/admin/dashboard', label: '대시보드', icon: 'dashboard', enabled: true },
   { to: '/admin/spaces', label: '공간 정보 관리', icon: 'space', enabled: true },
-  { to: '/admin/space-data', label: '공간 상태 데이터 관리', icon: 'data', enabled: false },
-  { to: '/admin/analysis', label: '공간 상태 분석 / 혼잡도 관리', icon: 'analysis', enabled: false },
-  { to: '/admin/reports', label: '제보 관리', icon: 'report', enabled: false },
-  { to: '/admin/audit-logs', label: '변경 이력', icon: 'history', enabled: false },
-  { to: '/admin/users', label: '사용자 관리', icon: 'users', enabled: false },
-  { to: '/admin/settings', label: '설정', icon: 'settings', enabled: false },
+  { to: '/admin/space-data', label: '공간 상태 데이터 관리', icon: 'data', enabled: true },
+  { to: '/admin/analysis', label: '공간 상태 분석 / 혼잡도 관리', icon: 'analysis', enabled: true },
+  { to: '/admin/reports', label: '제보 관리', icon: 'report', enabled: true },
+  { to: '/admin/audit-logs', label: '변경 이력', icon: 'history', enabled: true },
+  { to: '/admin/users', label: '사용자 관리', icon: 'users', enabled: true },
+  { to: '/admin/settings', label: '설정', icon: 'settings', enabled: true },
 ]
 
 export default function AdminSidebar() {

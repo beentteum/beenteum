@@ -72,6 +72,8 @@ val adminCafeImagePostgisTask = "adminCafeImagePostgisTest"
 
 val adminCafeImageServicePostgisTask = "adminCafeImageServicePostgisTest"
 
+val adminReportPostgresTask = "adminReportPostgresTest"
+
 
 // ==================================================
 // 일반 테스트에서 실제 DB 테스트 제외
@@ -85,7 +87,8 @@ tasks.withType<Test>().matching {
     it.name != adminCafePostgisTask &&
     it.name != adminCafeServicePostgisTask &&
     it.name != adminCafeImagePostgisTask &&
-    it.name != adminCafeImageServicePostgisTask
+    it.name != adminCafeImageServicePostgisTask &&
+    it.name != adminReportPostgresTask
 }.configureEach {
     useJUnitPlatform {
         excludeTags("db")
@@ -289,6 +292,21 @@ tasks.register<Test>(comparisonItemPostgresTask) {
     filter {
         includeTestsMatching("com.beentteum.cafe.repository.ComparisonItemPostgresTest")
         includeTestsMatching("com.beentteum.cafe.repository.ComparisonItemBootTransactionTest")
+    }
+    useJUnitPlatform {
+        includeTags("db")
+    }
+    outputs.upToDateWhen { false }
+}
+
+tasks.register<Test>(adminReportPostgresTask) {
+    description = "Runs admin report SQL tests against a migrated database (DB_URL, DB_USERNAME, DB_PASSWORD)."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    filter {
+        includeTestsMatching("com.beentteum.admin.report.AdminReportPostgresTest")
+        includeTestsMatching("com.beentteum.admin.report.AdminConsolePostgresTest")
     }
     useJUnitPlatform {
         includeTags("db")
