@@ -8,10 +8,14 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 
+import com.beentteum.admin.model.CafeOutletType;
+import com.beentteum.admin.model.CafeWifiType;
+import com.beentteum.cafe.dto.CafeSearchFilters;
 import com.beentteum.cafe.dto.CafeSearchQuery;
 import com.beentteum.cafe.dto.CafeSearchResponse.Item;
 import com.beentteum.cafe.repository.CafeSearchRepository;
 import com.beentteum.common.exception.BusinessException;
+import com.beentteum.common.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 
 class CafeSearchServiceTest {
@@ -22,10 +26,11 @@ class CafeSearchServiceTest {
     @Test
     void trimsLookaheadAndPreservesPageMetadata() {
         CafeSearchQuery query = query(null);
-        Item item = new Item("1", "Cafe", null, null, null, null, null, null, null, null);
-        when(repository.findActiveCafes(query)).thenReturn(List.of(item, item));
+        Item item = new Item("1", "Cafe", null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null);
+        when(repository.findActiveCafes(query, CafeSearchFilters.NONE)).thenReturn(List.of(item, item));
 
-        var result = service.search(query);
+        var result = service.search(query, CafeSearchFilters.NONE);
         assertThat(result.items()).containsExactly(item);
         assertThat(result.hasNext()).isTrue();
         assertThat(result.page()).isEqualTo(2);
@@ -35,16 +40,30 @@ class CafeSearchServiceTest {
     @Test
     void emptyPageDoesNotHaveNextPage() {
         CafeSearchQuery query = query(null);
-        when(repository.findActiveCafes(query)).thenReturn(List.of());
+        when(repository.findActiveCafes(query, CafeSearchFilters.NONE)).thenReturn(List.of());
 
-        var result = service.search(query);
+        var result = service.search(query, CafeSearchFilters.NONE);
         assertThat(result.items()).isEmpty();
         assertThat(result.hasNext()).isFalse();
     }
 
     @Test
     void incompleteBoundsAreRejectedBeforeDatabaseAccess() {
-        assertThatThrownBy(() -> service.search(query(37.0))).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> service.search(query(37.0), CafeSearchFilters.NONE)).isInstanceOf(BusinessException.class);
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void rejectsEachConflictingAvailabilityPairBeforeDatabaseAccess() {
+        var query = new CafeSearchQuery(null, true, false, null, null, null, null,
+                null, null, null, null, null);
+        for (var filters : List.of(
+                new CafeSearchFilters(null, null, List.of(), CafeWifiType.NONE, null),
+                new CafeSearchFilters(null, null, List.of(), null, CafeOutletType.PARTIAL))) {
+            assertThatThrownBy(() -> service.search(query, filters)).isInstanceOfSatisfying(
+                    BusinessException.class, error -> assertThat(error.getErrorCode())
+                            .isEqualTo(ErrorCode.INVALID_INPUT_VALUE));
+        }
         verifyNoInteractions(repository);
     }
 

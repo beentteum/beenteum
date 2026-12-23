@@ -2,6 +2,7 @@ package com.beentteum.cafe.service;
 
 import java.util.List;
 
+import com.beentteum.cafe.dto.CafeSearchFilters;
 import com.beentteum.cafe.dto.CafeSearchQuery;
 import com.beentteum.cafe.dto.CafeSearchResponse;
 import com.beentteum.cafe.repository.CafeSearchRepository;
@@ -18,12 +19,17 @@ public class CafeSearchService {
         this.repository = repository;
     }
 
-    public CafeSearchResponse search(CafeSearchQuery query) {
+    public CafeSearchResponse search(CafeSearchQuery query, CafeSearchFilters filters) {
         if (query.q().indexOf(0) >= 0) {
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
         }
         validateCoordinates(query);
-        List<CafeSearchResponse.Item> rows = repository.findActiveCafes(query);
+        if ((query.wifi() != null && filters.wifiType() != null && query.wifi() != filters.wifiType().isAvailable())
+                || (query.outlet() != null && filters.outletType() != null
+                    && query.outlet() != filters.outletType().isAvailable())) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
+        }
+        List<CafeSearchResponse.Item> rows = repository.findActiveCafes(query, filters);
         boolean hasNext = rows.size() > query.size();
         return new CafeSearchResponse(
                 List.copyOf(rows.subList(0, Math.min(rows.size(), query.size()))),
