@@ -72,6 +72,7 @@ class CafeComparisonServiceTest {
     }
 
     private Item item(String id) {
-        return new Item(id, "Cafe", null, null, null, null, null, false, null, null, null, null, null, null);
+        return new Item(id, "Cafe", null, null, null, null, null, false, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null);
     }
 }
