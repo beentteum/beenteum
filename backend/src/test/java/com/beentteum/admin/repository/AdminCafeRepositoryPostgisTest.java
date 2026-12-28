@@ -1,5 +1,7 @@
 package com.beentteum.admin.repository;
 
+import com.beentteum.admin.support.AdminCafeTestDatabase;
+
 import com.beentteum.admin.dto.AdminCafeCreateRequest;
 import com.beentteum.admin.dto.AdminCafeCreateRequest.Location;
 import com.beentteum.admin.dto.AdminCafeCreateRequest.SeatComposition;
@@ -13,7 +15,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
@@ -22,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("db")
 class AdminCafeRepositoryPostgisTest {
-    private static final String DB = "beentteum_admin_cafe_test";
     private JdbcTemplate jdbc;
     private AdminCafeRepository repository;
     private DataSourceTransactionManager transactionManager;
@@ -31,13 +31,8 @@ class AdminCafeRepositoryPostgisTest {
 
     @BeforeEach
     void setUp() {
-        String password = System.getenv("ADMIN_CAFE_TEST_DB_PASSWORD");
-        assertNotNull(password, "Set ADMIN_CAFE_TEST_DB_PASSWORD first");
-        assertFalse(password.isBlank());
-        var ds = new DriverManagerDataSource(
-                "jdbc:postgresql://localhost:5432/" + DB, "postgres", password);
+        var ds = AdminCafeTestDatabase.connect();
         jdbc = new JdbcTemplate(ds);
-        assertEquals(DB, jdbc.queryForObject("SELECT current_database()", String.class));
         repository = new AdminCafeRepository(new NamedParameterJdbcTemplate(ds),
                 JsonMapper.builder().build());
         transactionManager = new DataSourceTransactionManager(ds);
@@ -206,7 +201,7 @@ class AdminCafeRepositoryPostgisTest {
     @Test
     void missingSpaceAndUnknownCafe() {
         long id=repository.insertCafe(request("empty",null));
-        repository.insertSpaceInfo(id,null,1L);
+        repository.insertSpaceInfo(id,null,admin());
         assertNull(repository.findById(id).orElseThrow().spaceInfo());
         jdbc.update("UPDATE cafes SET location=NULL WHERE cafe_id=?",id);
         assertNull(repository.findById(id).orElseThrow().location());

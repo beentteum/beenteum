@@ -1,5 +1,7 @@
 package com.beentteum.admin.service;
 
+import com.beentteum.admin.support.AdminCafeTestDatabase;
+
 import com.beentteum.admin.repository.*;
 import com.beentteum.audit.AuditAction;
 import com.beentteum.audit.repository.AuditLogRepository;
@@ -16,7 +18,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tools.jackson.databind.json.JsonMapper;
@@ -26,7 +27,6 @@ import static org.mockito.Mockito.*;
 /** Real PostgreSQL and Spring JDBC transactions; initial access check is mocked. */
 @Tag("db")
 class AdminCafeServicePostgisTest {
-    private static final String DB = "beentteum_admin_cafe_test";
     private final JsonMapper mapper = JsonMapper.builder().build();
     private AnnotationConfigApplicationContext context;
     private ValidatorFactory factory;
@@ -57,12 +57,8 @@ class AdminCafeServicePostgisTest {
 
     @BeforeEach
     void setUp() {
-        String password = System.getenv("ADMIN_CAFE_TEST_DB_PASSWORD");
-        assertNotNull(password, "Set ADMIN_CAFE_TEST_DB_PASSWORD first");
-        assertFalse(password.isBlank());
-        var ds = new DriverManagerDataSource("jdbc:postgresql://localhost:5432/" + DB, "postgres", password);
+        var ds = AdminCafeTestDatabase.connect();
         jdbc = new JdbcTemplate(ds);
-        assertEquals(DB, jdbc.queryForObject("SELECT current_database()", String.class));
         prefix = "SvcTest-" + UUID.randomUUID() + "-";
         adminId = jdbc.queryForObject("""
                 INSERT INTO users(email,password_hash,role,status)

@@ -1,5 +1,7 @@
 package com.beentteum.admin.service;
 
+import com.beentteum.admin.support.AdminCafeTestDatabase;
+
 import com.beentteum.admin.config.CafeImageStorageProperties;
 import com.beentteum.admin.dto.AdminCafeImageResponse;
 import com.beentteum.admin.model.CafeImageType;
@@ -39,7 +41,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -53,8 +54,6 @@ import static org.mockito.Mockito.*;
 @Tag("db")
 class AdminCafeImageServicePostgisTest {
 
-    private static final String DB =
-            "beentteum_admin_cafe_test";
 
     @TempDir
     Path tempDir;
@@ -140,34 +139,10 @@ class AdminCafeImageServicePostgisTest {
     // ==================================================
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws IOException {
 
-        String password = System.getenv(
-                "ADMIN_CAFE_TEST_DB_PASSWORD"
-        );
-
-        assertNotNull(
-                password,
-                "ADMIN_CAFE_TEST_DB_PASSWORD 환경변수가 필요합니다."
-        );
-
-        assertFalse(password.isBlank());
-
-        var dataSource = new DriverManagerDataSource(
-                "jdbc:postgresql://localhost:5432/" + DB,
-                "postgres",
-                password
-        );
-
+        var dataSource = AdminCafeTestDatabase.connect();
         jdbc = new JdbcTemplate(dataSource);
-
-        assertEquals(
-                DB,
-                jdbc.queryForObject(
-                        "SELECT current_database()",
-                        String.class
-                )
-        );
 
         prefix = "ImgSvcTest-"
                 + UUID.randomUUID()
@@ -225,7 +200,7 @@ class AdminCafeImageServicePostgisTest {
         audit =
                 new FailingAuditRepository(namedJdbc);
 
-        uploadRoot = tempDir.resolve("cafes");
+        uploadRoot = tempDir.toRealPath().resolve("cafes");
 
         var properties =
                 new CafeImageStorageProperties();
