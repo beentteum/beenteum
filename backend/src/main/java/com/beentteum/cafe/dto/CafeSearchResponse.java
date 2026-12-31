@@ -17,7 +17,13 @@ public record CafeSearchResponse(List<Item> items, int page, int size, boolean h
             Boolean outletAvailable,
             String noiseLevel,
             JsonNode businessHours,
-            Instant spaceInfoUpdatedAt
+            Instant spaceInfoUpdatedAt,
+            String imageUrl,
+            String sido,
+            String sigungu,
+            List<String> visitPurposes,
+            String wifiType,
+            String outletType
     ) {}
 
     public record Location(double lat, double lng) {}

@@ -3,10 +3,8 @@ package com.beentteum.cafe.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.sql.Connection;
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 
 import com.beentteum.cafe.dto.CafeComparisonQuery;
 import com.beentteum.cafe.dto.CafeComparisonResponse.Item;
@@ -17,63 +15,42 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.springframework.jdbc.datasource.SingleConnectionDataSource;
-import org.springframework.jdbc.datasource.init.ScriptUtils;
 import tools.jackson.databind.json.JsonMapper;
 
 @Tag("db")
 class CafeComparisonPostgisTest {
 
-    private Connection connection;
+    private CafeV4TestSchema database;
     private CafeComparisonService service;
 
     @BeforeEach
-    void createIsolatedSchema() throws Exception {
-        String url = System.getenv("CAFE_COMPARISON_TEST_DB_URL");
-        if (url == null || url.isBlank()) {
-            throw new IllegalStateException("CAFE_COMPARISON_TEST_DB_URL must point to a dedicated PostgreSQL test database");
-        }
-        connection = new DriverManagerDataSource(url, System.getenv("CAFE_COMPARISON_TEST_DB_USER"),
-                System.getenv("CAFE_COMPARISON_TEST_DB_PASSWORD")).getConnection();
-        connection.setAutoCommit(false);
-        String schema = "cafe_comparison_" + UUID.randomUUID().toString().replace("-", "");
-        try (var statement = connection.createStatement()) {
-            statement.execute("CREATE SCHEMA " + schema);
-            statement.execute("SET LOCAL search_path TO " + schema + ", public");
-        }
-        ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V1__init_schema.sql"));
-        try (var statement = connection.createStatement()) {
-            statement.execute("""
-                    INSERT INTO cafes (cafe_id, name, address, road_address, location, status) VALUES
-                      (1, 'Alpha Cafe', '구주소 동네', '새주소 도로', ST_SetSRID(ST_MakePoint(127, 37), 4326), 'ACTIVE'),
-                      (2, 'Beta Cafe', '다른 동네', NULL, ST_SetSRID(ST_MakePoint(127.05, 37), 4326), 'ACTIVE'),
-                      (3, 'Cafe 100%', NULL, NULL, NULL, 'ACTIVE'),
-                      (4, 'Closed Cafe', NULL, NULL, ST_SetSRID(ST_MakePoint(127, 37), 4326), 'INACTIVE');
-                    INSERT INTO cafe_space_info
-                      (cafe_id, wifi_available, outlet_available, noise_level, seat_type, seat_count,
-                       business_hours, updated_at)
-                    VALUES
-                      (1, TRUE, FALSE, 'QUIET', 'TABLE', 18, '{"mon":"09:00-18:00"}', '2026-11-23T04:00:00Z');
-                    """);
-        }
-        var jdbc = new NamedParameterJdbcTemplate(new SingleConnectionDataSource(connection, true));
-        service = new CafeComparisonService(new CafeComparisonRepository(jdbc, JsonMapper.builder().build()));
+    void createIsolatedSchema() {
+        database = CafeV4TestSchema.open("CAFE_COMPARISON", "cafe_comparison_");
+        database.migrate();
+        database.sql().execute("""
+                INSERT INTO cafes (cafe_id, name, address, road_address, location, status) VALUES
+                  (1, 'Alpha Cafe', '구주소 동네', '새주소 도로', ST_SetSRID(ST_MakePoint(127, 37), 4326), 'ACTIVE'),
+                  (2, 'Beta Cafe', '다른 동네', NULL, ST_SetSRID(ST_MakePoint(127.05, 37), 4326), 'ACTIVE'),
+                  (3, 'Cafe 100%', NULL, NULL, NULL, 'ACTIVE'),
+                  (4, 'Closed Cafe', NULL, NULL, ST_SetSRID(ST_MakePoint(127, 37), 4326), 'INACTIVE');
+                INSERT INTO cafe_space_info
+                  (cafe_id, wifi_available, outlet_available, noise_level, seat_type, seat_count,
+                   business_hours, updated_at)
+                VALUES
+                  (1, TRUE, FALSE, 'QUIET', 'TABLE', 18, '{"mon":"09:00-18:00"}', '2026-11-23T04:00:00Z');
+                """);
+        service = new CafeComparisonService(new CafeComparisonRepository(database.namedSql(), JsonMapper.builder().build()));
     }
 
     @AfterEach
-    void rollbackSchemaAndFixtures() throws Exception {
-        if (connection != null) {
-            try (Connection testConnection = connection) {
-                testConnection.rollback();
-            }
+    void removeOwnedSchema() {
+        if (database != null) {
+            database.close();
         }
     }
 
     @Test
-    void readsMultipleCafesInRequestOrderUsingV1Types() {
+    void preservesV1ResponseFieldsAndRequestOrderOnV4() {
         var query = new CafeComparisonQuery(List.of("3", "2", "1"), List.of("37"), List.of("127.05"));
         var items = service.compare(query).items();
         assertThat(items).extracting(Item::cafeId).containsExactly("3", "2", "1");
@@ -105,6 +82,43 @@ class CafeComparisonPostgisTest {
         assertThat(complete.spaceInfoUpdatedAt()).isEqualTo(Instant.parse("2026-11-23T04:00:00Z"));
         assertThat(complete.imageUrl()).isNull();
         assertThat(complete.currentCongestion()).isNull();
+    }
+
+    @Test
+    void returnsOnlyMainImageAndPreservesV4ValuesAndMissingSpaceInReverseOrder() {
+        database.sql().execute("""
+                UPDATE cafes SET road_address = '서울특별시 마포구 도로' WHERE cafe_id = 1;
+                UPDATE cafe_space_info SET wifi_type = 'PASSWORD_REQUIRED', outlet_type = 'NONE',
+                    visit_purposes = '["WORK", "STUDY"]',
+                    single_seat_count = 0, double_seat_count = 4, four_seat_count = 8
+                WHERE cafe_id = 1;
+                INSERT INTO cafe_space_info (cafe_id, visit_purposes) VALUES (2, '[]');
+                INSERT INTO cafe_images (cafe_id, image_url, image_type, original_filename, sort_order) VALUES
+                  (1, '/uploads/cafes/1/main.jpg', 'MAIN', 'main.jpg', 0),
+                  (1, '/uploads/cafes/1/extra1.jpg', 'ADDITIONAL', 'extra1.jpg', 1),
+                  (1, '/uploads/cafes/1/extra2.jpg', 'ADDITIONAL', 'extra2.jpg', 2),
+                  (2, '/uploads/cafes/2/extra.jpg', 'ADDITIONAL', 'extra.jpg', 1);
+                """);
+        var items = service.compare(new CafeComparisonQuery(List.of("3", "2", "1"), null, null)).items();
+        assertThat(items).extracting(Item::cafeId).containsExactly("3", "2", "1");
+        assertThat(items.getFirst().visitPurposes()).isNull();
+        assertThat(items.getFirst().wifiType()).isNull();
+        assertThat(items.getFirst().singleSeatCount()).isNull();
+        assertThat(items.get(1).visitPurposes()).isEmpty();
+        assertThat(items.get(1).imageUrl()).isNull();
+        var enriched = items.getLast();
+        assertThat(enriched.imageUrl()).isEqualTo("/uploads/cafes/1/main.jpg");
+        assertThat(enriched.sido()).isEqualTo("서울특별시");
+        assertThat(enriched.sigungu()).isEqualTo("마포구");
+        assertThat(enriched.wifiType()).isEqualTo("PASSWORD_REQUIRED");
+        assertThat(enriched.outletType()).isEqualTo("NONE");
+        assertThat(enriched.visitPurposes()).containsExactly("WORK", "STUDY");
+        assertThat(enriched.singleSeatCount()).isZero();
+        assertThat(enriched.doubleSeatCount()).isEqualTo(4);
+        assertThat(enriched.fourSeatCount()).isEqualTo(8);
+        assertThat(enriched.groupSeatCount()).isNull();
+        assertThat(enriched.seatCount()).isEqualTo(18);
+        assertThat(enriched.currentCongestion()).isNull();
     }
 
     @Test

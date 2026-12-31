@@ -21,7 +21,16 @@ public record CafeComparisonResponse(List<Item> items) {
             String seatType,
             Integer seatCount,
             JsonNode businessHours,
-            Instant spaceInfoUpdatedAt
+            Instant spaceInfoUpdatedAt,
+            String sido,
+            String sigungu,
+            List<String> visitPurposes,
+            String wifiType,
+            String outletType,
+            Integer singleSeatCount,
+            Integer doubleSeatCount,
+            Integer fourSeatCount,
+            Integer groupSeatCount
     ) {}
 
     public record Location(double lat, double lng) {}

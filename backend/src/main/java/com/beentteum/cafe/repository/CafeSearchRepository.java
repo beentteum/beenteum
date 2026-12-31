@@ -3,8 +3,10 @@ package com.beentteum.cafe.repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
+import com.beentteum.cafe.dto.CafeSearchFilters;
 import com.beentteum.cafe.dto.CafeSearchQuery;
 import com.beentteum.cafe.dto.CafeSearchResponse;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -23,7 +25,7 @@ public class CafeSearchRepository {
         this.jsonMapper = jsonMapper;
     }
 
-    public List<CafeSearchResponse.Item> findActiveCafes(CafeSearchQuery query) {
+    public List<CafeSearchResponse.Item> findActiveCafes(CafeSearchQuery query, CafeSearchFilters filters) {
         MapSqlParameterSource params = new MapSqlParameterSource();
         String distance = "NULL::double precision";
         if (query.originLat() != null) {
@@ -38,9 +40,12 @@ public class CafeSearchRepository {
                 SELECT c.cafe_id, c.name, COALESCE(NULLIF(BTRIM(c.road_address), ''), c.address) AS address,
                        ST_Y(c.location) AS lat, ST_X(c.location) AS lng,
                        s.wifi_available, s.outlet_available, s.noise_level, s.business_hours,
-                       s.updated_at, %s AS distance_meters
+                       s.updated_at, m.image_url, c.sido, c.sigungu, s.visit_purposes,
+                       s.wifi_type, s.outlet_type,
+                       %s AS distance_meters
                 FROM cafes c
                 LEFT JOIN cafe_space_info s ON s.cafe_id = c.cafe_id
+                LEFT JOIN cafe_images m ON m.cafe_id = c.cafe_id AND m.image_type = 'MAIN'
                 WHERE c.status = 'ACTIVE'
                 """.formatted(distance));
 
@@ -67,6 +72,7 @@ public class CafeSearchRepository {
                     .addValue("east", query.east()).addValue("north", query.north());
         }
 
+        appendFilters(sql, params, filters);
         sql.append(switch (query.sort()) {
             case NAME_ASC -> " ORDER BY c.name ASC, c.cafe_id ASC";
             case DISTANCE_ASC -> " ORDER BY distance_meters ASC NULLS LAST, c.cafe_id ASC";
@@ -76,6 +82,35 @@ public class CafeSearchRepository {
                 .addValue("offset", (long) query.page() * query.size());
 
         return jdbc.query(sql.toString(), params, this::mapItem);
+    }
+
+    private void appendFilters(StringBuilder sql, MapSqlParameterSource params, CafeSearchFilters filters) {
+        if (filters.sido() != null) {
+            sql.append(" AND c.sido = :sido");
+            params.addValue("sido", filters.sido());
+        }
+        if (filters.sigungu() != null) {
+            sql.append(" AND c.sigungu = :sigungu");
+            params.addValue("sigungu", filters.sigungu());
+        }
+        if (filters.wifiType() != null) {
+            sql.append(" AND s.wifi_type = :wifiType");
+            params.addValue("wifiType", filters.wifiType().name());
+        }
+        if (filters.outletType() != null) {
+            sql.append(" AND s.outlet_type = :outletType");
+            params.addValue("outletType", filters.outletType().name());
+        }
+        if (!filters.visitPurposes().isEmpty()) {
+            // OR across singleton containment checks uses the existing JSONB GIN operator class.
+            var conditions = new ArrayList<String>();
+            for (var purpose : filters.visitPurposes()) {
+                String key = "purpose" + conditions.size();
+                conditions.add("s.visit_purposes @> CAST(:" + key + " AS jsonb)");
+                params.addValue(key, jsonMapper.writeValueAsString(List.of(purpose.name())));
+            }
+            sql.append(" AND (").append(String.join(" OR ", conditions)).append(")");
+        }
     }
 
     private CafeSearchResponse.Item mapItem(ResultSet row, int rowNumber) throws SQLException {
@@ -93,6 +128,12 @@ public class CafeSearchRepository {
                 row.getObject("outlet_available", Boolean.class),
                 row.getString("noise_level"),
                 businessHours == null ? null : jsonMapper.readTree(businessHours),
-                updatedAt == null ? null : updatedAt.toInstant());
+                updatedAt == null ? null : updatedAt.toInstant(),
+                row.getString("image_url"),
+                row.getString("sido"),
+                row.getString("sigungu"),
+                CafeVisitPurposes.read(jsonMapper, row.getString("visit_purposes")),
+                row.getString("wifi_type"),
+                row.getString("outlet_type"));
     }
 }

@@ -37,9 +37,13 @@ public class CafeComparisonRepository {
                 SELECT c.cafe_id, c.name, COALESCE(NULLIF(BTRIM(c.road_address), ''), c.address) AS address,
                        ST_Y(c.location) AS lat, ST_X(c.location) AS lng,
                        s.wifi_available, s.outlet_available, s.noise_level, s.seat_type, s.seat_count, s.business_hours,
-                       s.updated_at, %s AS distance_meters
+                       s.updated_at, m.image_url, c.sido, c.sigungu, s.visit_purposes,
+                       s.wifi_type, s.outlet_type,
+                       s.single_seat_count, s.double_seat_count, s.four_seat_count, s.group_seat_count,
+                       %s AS distance_meters
                 FROM cafes c
                 LEFT JOIN cafe_space_info s ON s.cafe_id = c.cafe_id
+                LEFT JOIN cafe_images m ON m.cafe_id = c.cafe_id AND m.image_type = 'MAIN'
                 WHERE c.status = 'ACTIVE' AND c.cafe_id IN (:ids)
                 """.formatted(distance);
 
@@ -57,7 +61,7 @@ public class CafeComparisonRepository {
                 row.getString("address"),
                 latitude == null ? null : new CafeComparisonResponse.Location(latitude, row.getDouble("lng")),
                 distance == null ? null : Math.round(distance),
-                null,
+                row.getString("image_url"),
                 null,
                 row.getObject("wifi_available", Boolean.class),
                 row.getObject("outlet_available", Boolean.class),
@@ -65,6 +69,15 @@ public class CafeComparisonRepository {
                 row.getString("seat_type"),
                 row.getObject("seat_count", Integer.class),
                 businessHours == null ? null : jsonMapper.readTree(businessHours),
-                updatedAt == null ? null : updatedAt.toInstant());
+                updatedAt == null ? null : updatedAt.toInstant(),
+                row.getString("sido"),
+                row.getString("sigungu"),
+                CafeVisitPurposes.read(jsonMapper, row.getString("visit_purposes")),
+                row.getString("wifi_type"),
+                row.getString("outlet_type"),
+                row.getObject("single_seat_count", Integer.class),
+                row.getObject("double_seat_count", Integer.class),
+                row.getObject("four_seat_count", Integer.class),
+                row.getObject("group_seat_count", Integer.class));
     }
 }
