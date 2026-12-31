@@ -32,6 +32,7 @@ export default function CafeBasicInfoForm({
   errors = {},
   onChange,
   isSubmitting = false,
+  isEditMode = false,
 }) {
   const addressError = errors.address
 
@@ -73,10 +74,6 @@ export default function CafeBasicInfoForm({
           기본 정보
         </h2>
 
-        <p>
-          카페의 기본 정보와 위치를
-          입력해 주세요.
-        </p>
       </header>
 
       <fieldset
@@ -100,7 +97,7 @@ export default function CafeBasicInfoForm({
               value={form.name}
               onChange={handleChange}
               maxLength={INPUT_LIMITS.CAFE_NAME}
-              placeholder="카페명을 입력해 주세요."
+              placeholder="카페명을 입력하세요"
               required
               aria-invalid={Boolean(errors.name)}
               aria-describedby={
@@ -128,7 +125,7 @@ export default function CafeBasicInfoForm({
               type="tel"
               value={form.phoneNumber}
               onChange={handleChange}
-              placeholder="02-1234-5678"
+              placeholder="02-123-4567"
               aria-invalid={Boolean(
                 errors.phoneNumber,
               )}
@@ -161,7 +158,7 @@ export default function CafeBasicInfoForm({
                 type="text"
                 value={form.roadAddress}
                 onChange={handleChange}
-                placeholder="도로명 주소를 입력해 주세요."
+                placeholder="기본 주소를 입력하세요"
                 aria-invalid={Boolean(addressError)}
                 aria-describedby={
                   addressError
@@ -172,18 +169,13 @@ export default function CafeBasicInfoForm({
 
               <button
                 type="button"
-                className="admin-cafe-button admin-cafe-button--secondary"
+                className="admin-cafe-button admin-cafe-button--primary"
                 disabled
                 title="주소 검색 API 연동 예정"
               >
-                주소 검색
+                {isEditMode ? '주소 변경' : '주소 검색'}
               </button>
             </div>
-
-            <p className="admin-cafe-form__help">
-              주소 검색 기능 연동 전에는
-              주소를 직접 입력해 주세요.
-            </p>
 
             <FieldError
               id="admin-cafe-address-error"
@@ -191,7 +183,36 @@ export default function CafeBasicInfoForm({
             />
           </div>
 
-          {/* 지번 주소 */}
+          {/* 상세 주소 */}
+          <div className="admin-cafe-form__field admin-cafe-form__field--full">
+            <label htmlFor="admin-cafe-detail-address">
+              상세 주소
+            </label>
+
+            <input
+              id="admin-cafe-detail-address"
+              name="detailAddress"
+              type="text"
+              value={form.detailAddress}
+              onChange={handleChange}
+              placeholder="상세 주소 (층수, 동/호수 등)를 입력하세요"
+            />
+          </div>
+        </div>
+
+        {/* 위치 정보: 개발용 임시 입력 영역 */}
+        <div className="admin-cafe-form__location">
+          <header className="admin-cafe-form__location-header">
+            <h3>위치 정보</h3>
+
+          </header>
+
+          <p className="admin-cafe-form__help">
+            주소 검색 연동 전까지 좌표를 직접 입력합니다. 지역은 저장할 때 주소로 정해집니다.
+          </p>
+
+          <div className="admin-cafe-form__grid">
+            {/* 지번 주소 */}
           <div className="admin-cafe-form__field admin-cafe-form__field--full">
             <label htmlFor="admin-cafe-address">
               지번 주소
@@ -213,38 +234,6 @@ export default function CafeBasicInfoForm({
             />
           </div>
 
-          {/* 상세 주소 */}
-          <div className="admin-cafe-form__field admin-cafe-form__field--full">
-            <label htmlFor="admin-cafe-detail-address">
-              상세 주소
-            </label>
-
-            <input
-              id="admin-cafe-detail-address"
-              name="detailAddress"
-              type="text"
-              value={form.detailAddress}
-              onChange={handleChange}
-              placeholder="층수, 호수 등 상세 주소 입력"
-            />
-          </div>
-        </div>
-
-        {/* 위치 정보: 개발용 임시 입력 영역 */}
-        <div className="admin-cafe-form__location">
-          <header className="admin-cafe-form__location-header">
-            <h3>위치 정보</h3>
-
-            <span className="admin-cafe-form__dev-label">
-              개발용
-            </span>
-          </header>
-
-          <p className="admin-cafe-form__help">
-            주소 검색 API 연동 전에는 좌표를 직접 입력합니다. 지역은 저장 시 DB에서 주소를 기반으로 산정합니다.
-          </p>
-
-          <div className="admin-cafe-form__grid">
             {/* 지역 */}
             <div className="admin-cafe-form__field admin-cafe-form__field--full">
               <label htmlFor="admin-cafe-form-region">
@@ -260,9 +249,6 @@ export default function CafeBasicInfoForm({
                 placeholder="지역 확인 불가"
               />
 
-              <p className="admin-cafe-form__help">
-                주소 기반 미리보기입니다. 최종 지역은 저장 후 서버에서 확인할 수 있습니다.
-              </p>
             </div>
 
             {/* 위도 */}

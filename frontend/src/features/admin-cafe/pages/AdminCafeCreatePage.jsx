@@ -67,7 +67,7 @@ export default function AdminCafeCreatePage() {
         </span>
 
         <span aria-hidden="true">
-          /
+          &gt;
         </span>
 
         <span aria-current="page">
@@ -78,14 +78,8 @@ export default function AdminCafeCreatePage() {
       {/* 페이지 헤더 */}
       <header className="admin-cafe-page__header">
         <div>
-          <h1>
-            카페 등록
-          </h1>
-
-          <p>
-            신규 카페의 기본 정보 및
-            공간 정보를 등록합니다.
-          </p>
+          <h1>카페 등록</h1>
+          <p>새로운 카페의 기본 정보와 공간 정보를 등록합니다.</p>
         </div>
       </header>
 

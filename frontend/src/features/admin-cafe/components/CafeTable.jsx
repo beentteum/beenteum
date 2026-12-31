@@ -4,7 +4,7 @@ import {
 } from '../mocks/adminCafeMock'
 
 import {
-  formatDate,
+  formatDateTime,
   formatAddress,
   formatSeatCount,
   formatBusinessHours,
@@ -84,15 +84,12 @@ export default function CafeTable({
     >
       {/* 목록 상단 */}
       <div className="admin-cafe-table__header">
-        <div className="admin-cafe-table__count">
-          전체{' '}
-          <strong>
-            {isLoading || error
-              ? '-'
-              : totalElements.toLocaleString('ko-KR')}
-          </strong>
-          개
-        </div>
+        <h2 className="admin-cafe-table__title">
+          전체 카페 목록{' '}
+          <small>
+            전체 {isLoading || error ? '-' : totalElements.toLocaleString('ko-KR')}건
+          </small>
+        </h2>
 
         <select
           className="admin-cafe-table__sort"
@@ -120,12 +117,11 @@ export default function CafeTable({
           <thead>
             <tr>
               <th scope="col">카페명</th>
-              <th scope="col">주소</th>
-              <th scope="col">지역</th>
+              <th scope="col">주소 / 지역</th>
               <th scope="col">영업시간</th>
               <th scope="col">좌석 정보</th>
               <th scope="col">정보 등록 상태</th>
-              <th scope="col">최근 수정일</th>
+              <th scope="col">최근 수정</th>
               <th scope="col">관리</th>
             </tr>
           </thead>
@@ -133,7 +129,7 @@ export default function CafeTable({
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={8}>
+                <td colSpan={7}>
                   <div
                     className="admin-cafe-table__state"
                     role="status"
@@ -144,7 +140,7 @@ export default function CafeTable({
               </tr>
             ) : error ? (
               <tr>
-                <td colSpan={8}>
+                <td colSpan={7}>
                   <div
                     className="admin-cafe-table__state"
                     role="alert"
@@ -165,7 +161,7 @@ export default function CafeTable({
               </tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={8}>
+                <td colSpan={7}>
                   <div
                     className="admin-cafe-table__state"
                     role="status"
@@ -197,11 +193,6 @@ export default function CafeTable({
                     {formatAddress(cafe)}
                   </td>
 
-                  {/* 지역 */}
-                  <td>
-                    {cafe.region || '-'}
-                  </td>
-
                   {/* 영업시간 */}
                   <td>
                     {formatBusinessHours(
@@ -223,7 +214,7 @@ export default function CafeTable({
 
                   {/* 최근 수정일 */}
                   <td>
-                    {formatDate(cafe.updatedAt)}
+                    {formatDateTime(cafe.updatedAt)}
                   </td>
 
                   {/* 관리 버튼 */}

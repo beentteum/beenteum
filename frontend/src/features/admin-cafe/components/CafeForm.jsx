@@ -101,24 +101,15 @@ export default function CafeForm({ mode = 'create', initialValues, onSubmit, onC
   return (
     <form ref={formRef} className="admin-cafe-form" onSubmit={handleSubmit}
       aria-label={isEditMode ? '카페 정보 수정' : '신규 카페 등록'} aria-busy={isSubmitting} noValidate>
-      <div className="admin-cafe-form__intro">
-        <p className="admin-cafe-form__help">
-          <span className="admin-cafe-form__required">*</span>{' '}표시된 항목은 필수 입력 항목입니다.
-        </p>
-        {isEditMode && (
-          <>
-            <p className="admin-cafe-form__help">변경한 정보는 저장 버튼을 눌러야 반영됩니다.</p>
-            <p className="admin-cafe-form__help">기존 필수 정보가 누락된 경우 해당 정보를 보완해야 수정할 수 있습니다.</p>
-          </>
-        )}
-      </div>
+      <button type="button" className="admin-cafe-button admin-cafe-button--secondary admin-cafe-form__back"
+        onClick={handleCancel} disabled={isSubmitting}>← 목록으로</button>
       {errorCount > 0 && (
         <div className="admin-cafe-form__validation-summary" role="alert">
           <strong>입력 정보를 확인해 주세요.</strong>
           <p>수정이 필요한 입력 항목이{' '}{errorCount}개 있습니다.</p>
         </div>
       )}
-      <CafeBasicInfoForm form={form} errors={errors} onChange={handleChange} isSubmitting={isSubmitting} />
+      <CafeBasicInfoForm isEditMode={isEditMode} form={form} errors={errors} onChange={handleChange} isSubmitting={isSubmitting} />
       <CafeBusinessHoursForm form={form} errors={errors} onChange={handleChange} isSubmitting={isSubmitting} />
       <CafeSeatInfoForm form={form} errors={errors} onChange={handleChange} isSubmitting={isSubmitting} />
       <CafeFacilityForm form={form} errors={errors} onChange={handleChange} isSubmitting={isSubmitting} />
@@ -133,19 +124,11 @@ export default function CafeForm({ mode = 'create', initialValues, onSubmit, onC
         </div>
       )}
       <footer className="admin-cafe-form__actions">
-        <div className="admin-cafe-form__actions-info">
-          {isSubmitting ? (
-            <span role="status">카페 정보를 저장하는 중입니다.</span>
-          ) : isDirty ? (
-            <span>저장되지 않은 변경사항이 있습니다.</span>
-          ) : (
-            <span>{isEditMode ? '변경사항이 없습니다.' : '카페 정보를 입력해 주세요.'}</span>
-          )}
-        </div>
+        {isSubmitting && <span role="status">카페 정보를 저장하는 중입니다.</span>}
         <div className="admin-cafe-form__actions-buttons">
           <button type="button" className="admin-cafe-button admin-cafe-button--secondary" onClick={handleCancel} disabled={isSubmitting}>취소</button>
           <button type="submit" className="admin-cafe-button admin-cafe-button--primary" disabled={isSubmitting || saveOutcomeUnknown || needsLogin || (isEditMode && !isDirty)}>
-            {isSubmitting ? '저장 중...' : isEditMode ? '수정 저장' : '카페 등록'}
+            {isSubmitting ? '저장 중...' : isEditMode ? '변경사항 저장' : '카페 등록'}
           </button>
         </div>
       </footer>

@@ -29,7 +29,7 @@ export default function AdminLoginPage() {
         const requested = location.state?.adminCafeReturnTo
         const target = typeof requested === 'string'
           && /^\/admin\/spaces(?:\/new|\/\d+(?:\/edit)?)?$/.test(requested)
-          ? requested : '/admin/spaces'
+          ? requested : '/admin/reports'
         navigate(target, { replace: true })
       }
     } catch (error) {

@@ -169,7 +169,7 @@ export default function AdminCafeEditPage() {
         </span>
 
         <span aria-hidden="true">
-          /
+          &gt;
         </span>
 
         <span aria-current="page">
@@ -180,14 +180,8 @@ export default function AdminCafeEditPage() {
       {/* 페이지 헤더 */}
       <header className="admin-cafe-page__header">
         <div>
-          <h1>
-            카페 정보 수정
-          </h1>
-
-          <p>
-            등록된 카페의 기본 정보 및
-            공간 정보를 수정합니다.
-          </p>
+          <h1>카페 정보 수정</h1>
+          <p>등록된 카페의 정보를 확인하고 수정합니다.</p>
         </div>
       </header>
 
@@ -253,20 +247,6 @@ export default function AdminCafeEditPage() {
         </section>
       ) : (
         <>
-          <div className="admin-cafe-edit__target">
-            <span>
-              수정 대상 카페
-            </span>
-
-            <strong>
-              {cafe.name}
-            </strong>
-
-            <span>
-              카페 ID: {cafe.cafeId}
-            </span>
-          </div>
-
           <CafeForm
             key={`${cafeId}-${revision}`}
             mode="edit"

@@ -1,4 +1,3 @@
-import { formatCafeRegion } from '../utils/cafeRegion'
 import {
   useEffect,
   useRef,
@@ -28,7 +27,7 @@ import {
 } from '../utils/cafeFormConstants'
 
 import {
-  formatDate,
+  formatDateTime,
   formatSeatCount,
 } from '../utils/formatters'
 
@@ -159,12 +158,14 @@ function getDetailErrorMessage(error) {
  */
 function DetailSection({
   title,
+  aside,
   children,
 }) {
   return (
     <section className="admin-cafe-detail__section">
       <header className="admin-cafe-detail__section-header">
         <h2>{title}</h2>
+        {aside && <span>{aside}</span>}
       </header>
 
       <div className="admin-cafe-detail__section-body">
@@ -218,211 +219,110 @@ function RegistrationStatus({
 function BasicInfoSection({ cafe }) {
   return (
     <DetailSection title="기본 정보">
-      <div className="admin-cafe-detail__identity">
-        <h3>{cafe.name}</h3>
-
-        <RegistrationStatus
-          status={cafe.registrationStatus}
-        />
-      </div>
-
-      <dl className="admin-cafe-detail__fields">
-        <DetailField label="카페 ID">
-          {displayValue(cafe.cafeId)}
-        </DetailField>
-
-        <DetailField label="연락처">
-          {displayValue(cafe.phoneNumber)}
-        </DetailField>
-
-        <DetailField label="도로명 주소">
-          {displayValue(cafe.roadAddress)}
-        </DetailField>
-
-        <DetailField label="지번 주소">
-          {displayValue(cafe.address)}
-        </DetailField>
-
-        <DetailField label="상세 주소">
-          {displayValue(cafe.detailAddress)}
-        </DetailField>
-
-        <DetailField label="지역">
-          {displayValue(formatCafeRegion(cafe))}
-        </DetailField>
-
-        <DetailField label="위도">
-          {displayValue(cafe.location?.lat)}
-        </DetailField>
-
-        <DetailField label="경도">
-          {displayValue(cafe.location?.lng)}
-        </DetailField>
+      <dl className="admin-cafe-detail__fields admin-cafe-detail__fields--basic">
+        <DetailField label="카페명">{displayValue(cafe.name)}</DetailField>
+        <DetailField label="대표 연락처">{displayValue(cafe.phoneNumber)}</DetailField>
+        <DetailField label="도로명 기본 주소">{displayValue(cafe.roadAddress || cafe.address)}</DetailField>
+        <DetailField label="상세 주소">{displayValue(cafe.detailAddress)}</DetailField>
       </dl>
     </DetailSection>
   )
 }
 
 /**
- * 요일별 영업시간
+ * 주간 영업 시간
  */
-function BusinessHoursSection({
-  businessHours,
-}) {
+function BusinessHoursSection({ businessHours }) {
+  const rows = WEEKDAY_OPTIONS.map(({ value, label }) => {
+    const hours = businessHours?.[value]
+    const state = !hours ? ['unknown', EMPTY_TEXT] : hours === 'CLOSED' ? ['closed', '정기 휴무'] : ['open', '정상 영업']
+    return { value, label, hours, state }
+  })
+  const openDays = rows.filter((row) => row.state[0] === 'open').length
+
   return (
-    <DetailSection title="영업시간">
-      <dl className="admin-cafe-detail__fields">
-        {WEEKDAY_OPTIONS.map(
-          ({ value, label }) => (
-            <DetailField
-              key={value}
-              label={label}
-            >
-              {displayBusinessHours(
-                businessHours?.[value],
-              )}
-            </DetailField>
-          ),
-        )}
-      </dl>
+    <DetailSection title="주간 영업 시간" aside={`주 ${openDays}일 영업`}>
+      <table className="admin-cafe-detail__hours">
+        <thead>
+          <tr><th scope="col">요일</th><th scope="col">운영 시간</th><th scope="col">영업 상태</th></tr>
+        </thead>
+        <tbody>
+          {rows.map(({ value, label, hours, state }) => (
+            <tr key={value}>
+              <th scope="row">{label}</th>
+              <td>{state[0] === 'open' ? displayBusinessHours(hours) : '-'}</td>
+              <td><span className={`admin-cafe-detail__day admin-cafe-detail__day--${state[0]}`}>{state[1]}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </DetailSection>
   )
 }
 
+const SEAT_DETAIL_LABELS = {
+  singleSeatCount: '1인 집중석',
+  doubleSeatCount: '2인 테이블석',
+  fourSeatCount: '4인 미팅석',
+  groupSeatCount: '단체 세미나석',
+}
+
 /**
- * 좌석 정보
+ * 좌석 구성 현황
  */
-function SeatInfoSection({
-  spaceInfo,
-}) {
-  const composition =
-    spaceInfo?.seatComposition ?? {}
+function SeatInfoSection({ spaceInfo }) {
+  const composition = spaceInfo?.seatComposition ?? {}
 
-  const seatItems = SEAT_OPTIONS.map(
-    ({ key, label }) => {
-      const value = composition[key]
+  const seatItems = SEAT_OPTIONS.map(({ key }) => {
+    const value = composition[key]
+    return {
+      key,
+      label: SEAT_DETAIL_LABELS[key],
+      count: Number.isInteger(value) && value >= 0 ? value : null,
+    }
+  })
 
-      return {
-        key,
-        label,
-        count:
-          Number.isInteger(value) &&
-          value >= 0
-            ? value
-            : null,
-      }
-    },
-  )
-
-  const knownTotal = seatItems.reduce(
-    (sum, item) =>
-      sum + (item.count ?? 0),
-    0,
-  )
-
-  const hasCompleteComposition =
-    seatItems.every(
-      (item) => item.count !== null,
-    )
+  const knownTotal = seatItems.reduce((sum, item) => sum + (item.count ?? 0), 0)
+  const hasCompleteComposition = seatItems.every((item) => item.count !== null)
+  const percent = (count) => Math.round(((count ?? 0) / knownTotal) * 100)
+  const [single, double, four, group] = seatItems.map((item) => item.count)
+  const ratios = knownTotal > 0
+    ? [['1인', percent(single)], ['2인', percent(double)], ['4/단체', percent((four ?? 0) + (group ?? 0))]]
+    : []
 
   return (
-    <DetailSection title="좌석 정보">
+    <DetailSection title="좌석 구성 현황" aside="단위: 개별 좌석 수">
       <div className="admin-cafe-detail__seat-total">
-        <span>전체 좌석 수</span>
-
-        <strong>
-          {formatSeatCount(
-            spaceInfo?.seatCount,
-          )}
-        </strong>
+        <span>전체 수용 좌석</span>
+        <strong>{formatSeatCount(spaceInfo?.seatCount)}</strong>
       </div>
 
-      {knownTotal > 0 && (
-        <>
-          <p className="admin-cafe-form__help">
-            확인된 좌석 구성 기준 비율
-          </p>
-
-          <div
-            className="admin-cafe-seat__chart"
-            aria-label="좌석 구성 비율"
-          >
-            {seatItems.map(
-              (item, index) => {
-                if (!item.count) {
-                  return null
-                }
-
-                const percentage =
-                  item.count /
-                  knownTotal *
-                  100
-
-                return (
-                  <div
-                    key={item.key}
-                    className={
-                      'admin-cafe-seat__chart-segment ' +
-                      `admin-cafe-seat__chart-segment--${index + 1}`
-                    }
-                    style={{
-                      width: `${percentage}%`,
-                    }}
-                    title={
-                      `${item.label}: ` +
-                      `${percentage.toFixed(1)}%`
-                    }
-                  />
-                )
-              },
-            )}
+      <dl className="admin-cafe-detail__seat-grid">
+        {seatItems.map((item) => (
+          <div key={item.key} className="admin-cafe-detail__seat-card">
+            <dt>{item.label}</dt>
+            <dd>{formatSeatCount(item.count)}</dd>
           </div>
-        </>
+        ))}
+      </dl>
+
+      {ratios.length > 0 && (
+        <div className="admin-cafe-detail__ratio">
+          <p>
+            <span>좌석 비율 분포</span>
+            <span>{ratios.map(([label, value]) => `${label} (${value}%)`).join(' · ')}</span>
+          </p>
+          <div className="admin-cafe-seat__chart" aria-hidden="true">
+            {ratios.map(([label, value], index) => (
+              <div key={label} className={`admin-cafe-seat__chart-segment admin-cafe-seat__chart-segment--${index + 1}`}
+                style={{ width: `${value}%` }} />
+            ))}
+          </div>
+        </div>
       )}
 
-      <div className="admin-cafe-detail__seat-grid">
-        {seatItems.map(
-          (item, index) => (
-            <div
-              key={item.key}
-              className="admin-cafe-detail__seat-card"
-            >
-              <div className="admin-cafe-detail__seat-label">
-                <span
-                  className={
-                    'admin-cafe-seat__legend-dot ' +
-                    `admin-cafe-seat__chart-segment--${index + 1}`
-                  }
-                  aria-hidden="true"
-                />
-
-                {item.label}
-              </div>
-
-              <strong>
-                {formatSeatCount(item.count)}
-              </strong>
-
-              <span>
-                {item.count !== null &&
-                  knownTotal > 0
-                  ? `${(
-                      item.count /
-                      knownTotal *
-                      100
-                    ).toFixed(1)}%`
-                  : '-'}
-              </span>
-            </div>
-          ),
-        )}
-      </div>
-
       {!hasCompleteComposition && (
-        <p className="admin-cafe-form__help">
-          일부 좌석 구성 정보가
-          확인되지 않았습니다.
-        </p>
+        <p className="admin-cafe-form__help">일부 좌석 구성 정보가 확인되지 않았습니다.</p>
       )}
     </DetailSection>
   )
@@ -441,55 +341,42 @@ function FacilitySection({
     : []
 
   return (
-    <DetailSection title="편의시설 및 공간 환경">
-      <dl className="admin-cafe-detail__fields">
-        <DetailField label="콘센트">
-          {getFacilityLabel(
-            OUTLET_OPTIONS,
-            spaceInfo?.outletType,
-            spaceInfo?.outletAvailable,
-          )}
-        </DetailField>
+    <DetailSection title="편의시설 및 환경 특성">
+      <div className="admin-cafe-detail__columns">
+        <div className="admin-cafe-detail__group">
+          <h3>제공 편의시설</h3>
+          <dl>
+            <DetailField label="전원 콘센트">
+              {getFacilityLabel(OUTLET_OPTIONS, spaceInfo?.outletType, spaceInfo?.outletAvailable)}
+            </DetailField>
+            <DetailField label="무선 인터넷 (Wi-Fi)">
+              {getFacilityLabel(WIFI_OPTIONS, spaceInfo?.wifiType, spaceInfo?.wifiAvailable)}
+            </DetailField>
+          </dl>
+        </div>
 
-        <DetailField label="Wi-Fi">
-          {getFacilityLabel(
-            WIFI_OPTIONS,
-            spaceInfo?.wifiType,
-            spaceInfo?.wifiAvailable,
-          )}
-        </DetailField>
-
-        <DetailField label="소음 수준">
-          {getOptionLabel(
-            NOISE_OPTIONS,
-            spaceInfo?.noiseLevel,
-          )}
-        </DetailField>
-
-        <DetailField label="방문 목적">
-          {visitPurposes.length > 0 ? (
-            <div className="admin-cafe-detail__tags">
-              {visitPurposes.map(
-                (purpose) => (
-                  <span
-                    key={purpose}
-                    className="admin-cafe-detail__tag"
-                  >
-                    {getOptionLabel(
-                      VISIT_PURPOSE_OPTIONS,
-                      purpose,
-                    )}
-                  </span>
-                ),
+        <div className="admin-cafe-detail__group">
+          <h3>환경 및 방문 목적</h3>
+          <dl>
+            <DetailField label="평균 소음 수준">
+              {getOptionLabel(NOISE_OPTIONS, spaceInfo?.noiseLevel)}
+            </DetailField>
+            <DetailField label="주요 권장 목적">
+              {visitPurposes.length > 0 ? (
+                <span className="admin-cafe-detail__tags">
+                  {visitPurposes.map((purpose) => (
+                    <span key={purpose} className="admin-cafe-detail__tag">
+                      {getOptionLabel(VISIT_PURPOSE_OPTIONS, purpose)}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                Array.isArray(spaceInfo?.visitPurposes) ? '해당 목적 없음' : '정보 미등록'
               )}
-            </div>
-          ) : (
-            Array.isArray(spaceInfo?.visitPurposes)
-              ? '해당 목적 없음'
-              : '정보 미등록'
-          )}
-        </DetailField>
-      </dl>
+            </DetailField>
+          </dl>
+        </div>
+      </div>
     </DetailSection>
   )
 }
@@ -565,50 +452,35 @@ function ImageSection({
   }
 
   return (
-    <DetailSection title="카페 이미지">
+    <DetailSection title="등록 이미지 현황">
       {sortedImages.length === 0 ? (
-        <p className="admin-cafe-detail__empty">
-          등록된 이미지가 없습니다.
-        </p>
+        <p className="admin-cafe-detail__empty">등록된 이미지가 없습니다.</p>
       ) : (
-        <>
+        <div className="admin-cafe-detail__gallery">
           <div className="admin-cafe-detail__image-group">
             <h3>대표 이미지</h3>
 
             {mainImage ? (
               <div className="admin-cafe-detail__main-image">
-                {renderImage(
-                  mainImage,
-                  '카페 대표 이미지',
-                )}
+                {renderImage(mainImage, '카페 대표 이미지')}
               </div>
             ) : (
-              <p className="admin-cafe-detail__empty">
-                등록된 대표 이미지가 없습니다.
-              </p>
+              <p className="admin-cafe-detail__empty">등록된 대표 이미지가 없습니다.</p>
             )}
           </div>
 
           <div className="admin-cafe-detail__image-group">
-            <h3>추가 이미지</h3>
+            <h3>추가 실내 및 세부 공간 이미지 <small>{additionalImages.length}장 등록 완료</small></h3>
 
             {additionalImages.length > 0 ? (
               <div className="admin-cafe-detail__image-grid">
-                {additionalImages.map(
-                  (image, index) =>
-                    renderImage(
-                      image,
-                      `카페 추가 이미지 ${index + 1}`,
-                    ),
-                )}
+                {additionalImages.map((image, index) => renderImage(image, `카페 추가 이미지 ${index + 1}`))}
               </div>
             ) : (
-              <p className="admin-cafe-detail__empty">
-                등록된 추가 이미지가 없습니다.
-              </p>
+              <p className="admin-cafe-detail__empty">등록된 추가 이미지가 없습니다.</p>
             )}
           </div>
-        </>
+        </div>
       )}
     </DetailSection>
   )
@@ -619,29 +491,13 @@ function ImageSection({
  */
 function SystemInfoSection({ cafe }) {
   return (
-    <DetailSection title="시스템 정보">
-      <dl className="admin-cafe-detail__fields">
+    <DetailSection title="시스템 관리 정보">
+      <dl className="admin-cafe-detail__fields admin-cafe-detail__fields--system">
         <DetailField label="정보 등록 상태">
-          <RegistrationStatus
-            status={cafe.registrationStatus}
-          />
+          <RegistrationStatus status={cafe.registrationStatus} />
         </DetailField>
-
-        <DetailField label="카페 운영 상태">
-          {cafe.status === 'ACTIVE'
-            ? '활성'
-            : cafe.status === 'INACTIVE'
-              ? '비활성'
-              : EMPTY_TEXT}
-        </DetailField>
-
-        <DetailField label="최초 등록일">
-          {formatDate(cafe.createdAt)}
-        </DetailField>
-
-        <DetailField label="최근 수정일">
-          {formatDate(cafe.updatedAt)}
-        </DetailField>
+        <DetailField label="최초 등록일시">{formatDateTime(cafe.createdAt)}</DetailField>
+        <DetailField label="최근 정보 수정일시">{formatDateTime(cafe.updatedAt)}</DetailField>
       </dl>
     </DetailSection>
   )
@@ -799,7 +655,7 @@ export default function AdminCafeDetailPage() {
         aria-label="현재 페이지 위치"
       >
         <span>공간 정보 관리</span>
-        <span aria-hidden="true">/</span>
+        <span aria-hidden="true">&gt;</span>
         <span aria-current="page">
           카페 상세 정보
         </span>
@@ -810,33 +666,17 @@ export default function AdminCafeDetailPage() {
         <div>
           <h1>카페 상세 정보</h1>
 
-          <p>
-            등록된 카페 및 공간의
-            상세 정보를 확인합니다.
-          </p>
+          <p>등록된 카페의 기본 정보와 공간 정보를 확인합니다.</p>
         </div>
 
-        <div className="admin-cafe-detail__header-actions">
-          <button
-            type="button"
-            className="admin-cafe-button admin-cafe-button--secondary"
-            onClick={handleBack}
-            disabled={isDeleting}
-          >
-            목록
-          </button>
-
-          {cafe && (
-            <button
-              type="button"
-              className="admin-cafe-button admin-cafe-button--primary"
-              onClick={handleEdit}
-              disabled={isDeleting}
-            >
-              정보 수정
-            </button>
-          )}
-        </div>
+        <button
+          type="button"
+          className="admin-cafe-button admin-cafe-button--secondary"
+          onClick={handleBack}
+          disabled={isDeleting}
+        >
+          ← 목록으로
+        </button>
       </header>
 
       {/* Mock 모드 안내 */}
@@ -902,15 +742,11 @@ export default function AdminCafeDetailPage() {
         <div className="admin-cafe-detail">
           <BasicInfoSection cafe={cafe} />
 
-          <BusinessHoursSection
-            businessHours={
-              cafe.spaceInfo?.businessHours
-            }
-          />
+          <div className="admin-cafe-detail__split">
+            <SeatInfoSection spaceInfo={cafe.spaceInfo} />
+            <BusinessHoursSection businessHours={cafe.spaceInfo?.businessHours} />
+          </div>
 
-          <SeatInfoSection
-            spaceInfo={cafe.spaceInfo}
-          />
 
           <FacilitySection
             spaceInfo={cafe.spaceInfo}

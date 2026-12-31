@@ -2386,3 +2386,134 @@
 .admin-cafe-form__field input[aria-invalid='true']:focus-visible { outline-color: var(--error); }
 @media (max-width: 1200px) { .admin-cafe-summary__card { padding: 16px; } }
 @media (max-width: 600px) { .admin-cafe-summary__card { padding: 12px; } .admin-cafe-edit__target strong { flex-basis: 100%; } .admin-cafe-form__address-row { flex-wrap: wrap; } .admin-cafe-form__address-row input { flex-basis: 100%; } }
+
+/* ==================================================
+   31. 와이어프레임 맞춤 (글자 크기는 다른 관리자 화면과 동일)
+   제목 24 / 부제 14 / 카드 제목 16 / 라벨·표 12 / 입력 14
+   ================================================== */
+.admin-cafe-page { position: relative; }
+.admin-cafe-summary__card, .admin-cafe-filter, .admin-cafe-page__list,
+.admin-cafe-form__section, .admin-cafe-detail__section { border-radius: 12px; }
+.admin-cafe-form__section-header h2, .admin-cafe-detail__section-header h2,
+.admin-cafe-table__title { font-size: 16px; line-height: 24px; font-weight: 600; }
+.admin-cafe-summary__label { font-size: 12px; }
+
+/* 검색 및 필터: 한 줄 */
+.admin-cafe-filter__fields { grid-template-columns: minmax(240px, 2fr) minmax(140px, 1.4fr) minmax(140px, 1.4fr) auto; }
+.admin-cafe-filter__field label { color: var(--mocha); }
+.admin-cafe-filter__field input, .admin-cafe-filter__field select { height: 48px; font-size: 14px; }
+.admin-cafe-filter__search { position: relative; display: block; }
+.admin-cafe-filter__search input { padding-right: 40px; }
+.admin-cafe-filter__search svg { position: absolute; top: 14px; right: 12px; color: var(--mocha); pointer-events: none; }
+.admin-cafe-filter__actions .admin-cafe-button { height: 48px; border-radius: 8px; }
+.admin-cafe-filter__actions .admin-cafe-button--primary { min-width: 104px; }
+.admin-cafe-filter__actions svg { width: 18px; height: 18px; }
+
+/* 목록 */
+.admin-cafe-table__title small { color: var(--mocha); font-size: 12px; font-weight: 400; }
+.admin-cafe-table th, .admin-cafe-table td { text-align: center; }
+.admin-cafe-table :is(th, td):first-child, .admin-cafe-table td:nth-child(2) { text-align: left; }
+.admin-cafe-table__name { font-size: 12px; }
+.admin-cafe-table__actions { justify-content: center; }
+.admin-cafe-pagination { grid-template-columns: 1fr auto 1fr; }
+.admin-cafe-pagination__navigation { grid-column: 2; grid-row: 1; }
+.admin-cafe-pagination__button { min-width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--milk); }
+.admin-cafe-pagination__button--active { background: var(--espresso); }
+.admin-cafe-pagination__size { grid-column: 3; grid-row: 1; align-items: center; gap: 8px; color: var(--mocha); font-size: 14px; white-space: nowrap; }
+.admin-cafe-pagination__size select { height: 40px; border: 0; border-radius: 12px; background: var(--milk); font-size: 14px; font-weight: 600; }
+
+/* 등록·수정 */
+.admin-cafe-form__back { position: absolute; top: 28px; right: 32px; }
+.bt-admin-content > .admin-cafe-page .admin-cafe-form__back { right: 0; }
+.admin-cafe-form__field label { font-size: 12px; }
+.admin-cafe-form__actions { justify-content: flex-end; padding: 0; border: 0; background: none; }
+.admin-cafe-form__actions > span { margin-right: auto; color: var(--mocha); font-size: 12px; }
+.admin-cafe-form__section-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.admin-cafe-form__section-header p { margin: 0; }
+.admin-cafe-hours__actions { justify-content: flex-end; }
+.admin-cafe-hours__scroll { border: 0; }
+.admin-cafe-hours__table { display: block; min-width: 560px; }
+.admin-cafe-hours__table tbody { display: grid; gap: 8px; }
+.admin-cafe-hours__table tr { display: grid; grid-template-columns: 96px 180px minmax(180px, max-content) 1fr; align-items: center; background: var(--milk); border-radius: 8px; }
+.admin-cafe-hours__table tbody th, .admin-cafe-hours__table td { border: 0; padding: 8px 12px; }
+.admin-cafe-hours__table input[type='time'] { max-width: 160px; background: var(--white); }
+.admin-cafe-seat__row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.admin-cafe-seat__summary { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 0; font-size: 12px; }
+.admin-cafe-seat__summary > span { color: var(--mocha); }
+.admin-cafe-seat__summary strong { color: var(--ink); font-size: 14px; }
+.admin-cafe-facility { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.admin-cafe-facility__column { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.admin-cafe-facility__caption { color: var(--mocha); font-size: 12px; font-weight: 600; }
+.admin-cafe-facility__label { font-size: 12px; }
+.admin-cafe-facility__options { display: flex; flex-wrap: wrap; gap: 16px; }
+.admin-cafe-facility__option, .admin-cafe-facility__purpose { min-height: 32px; padding: 0; border: 0; background: none; }
+.admin-cafe-facility__option:hover, .admin-cafe-facility__purpose:hover { background: none; }
+.admin-cafe-facility__option--selected, .admin-cafe-facility__purpose--selected { background: none; color: var(--ink); }
+.admin-cafe-facility__column:last-child .admin-cafe-facility__group:first-of-type .admin-cafe-facility__options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.admin-cafe-facility__column:last-child .admin-cafe-facility__group:first-of-type .admin-cafe-facility__option { position: relative; justify-content: center; min-height: 44px; border: 1px solid var(--foam); border-radius: 8px; background: var(--milk); }
+.admin-cafe-facility__column:last-child .admin-cafe-facility__group:first-of-type input { position: absolute; opacity: 0; }
+.admin-cafe-facility__column:last-child .admin-cafe-facility__group:first-of-type .admin-cafe-facility__option--selected { border-color: var(--espresso); background: var(--white); }
+.admin-cafe-facility__column:last-child .admin-cafe-facility__group:first-of-type .admin-cafe-facility__option:focus-within { outline: 2px solid var(--espresso); outline-offset: 2px; }
+.admin-cafe-facility__purposes { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; }
+.admin-cafe-facility__states { display: flex; gap: 8px; margin-top: 8px; }
+.admin-cafe-facility__states .admin-cafe-button { min-height: 32px; padding: 0 12px; font-size: 12px; }
+.admin-cafe-facility__states .admin-cafe-button[aria-pressed='true'] { border-color: var(--espresso); background: var(--milk); }
+.admin-cafe-form__section fieldset.admin-cafe-form__fieldset:has(.admin-cafe-image__group) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.admin-cafe-form__section fieldset.admin-cafe-form__fieldset:has(.admin-cafe-image__group) > :not(.admin-cafe-image__group) { grid-column: 1 / -1; }
+.admin-cafe-image__main { max-width: none; }
+.admin-cafe-image__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-cafe-image__grid .admin-cafe-image__thumbnail, .admin-cafe-image__grid .admin-cafe-image__upload-label { aspect-ratio: 16 / 9; min-height: 96px; }
+
+/* 상세 */
+.admin-cafe-detail__section-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 0; padding-bottom: 0; }
+.admin-cafe-detail__section-header > span { color: var(--mocha); font-size: 12px; }
+.admin-cafe-detail__field { border: 0; border-radius: 8px; }
+.admin-cafe-detail__field dt { font-size: 12px; line-height: 16px; }
+.admin-cafe-detail__field dd { font-size: 14px; line-height: 20px; font-weight: 600; }
+.admin-cafe-detail__fields--system { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.admin-cafe-detail__split { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; }
+.admin-cafe-detail__seat-total { background: var(--espresso); border: 0; color: var(--white); }
+.admin-cafe-detail__seat-total > span, .admin-cafe-detail__seat-total strong { color: var(--white); }
+.admin-cafe-detail__seat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.admin-cafe-detail__seat-card { flex-direction: row; justify-content: space-between; align-items: center; padding: 12px 16px; border: 0; font-size: 12px; }
+.admin-cafe-detail__seat-card dt { color: var(--mocha); }
+.admin-cafe-detail__seat-card dd { margin: 0; font-weight: 600; }
+.admin-cafe-detail__ratio { padding: 12px 16px; border-radius: 8px; background: var(--milk); }
+.admin-cafe-detail__ratio p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--mocha); font-size: 12px; }
+.admin-cafe-detail__ratio .admin-cafe-seat__chart { height: 8px; }
+.admin-cafe-detail__hours { width: 100%; border-collapse: collapse; font-size: 12px; }
+.admin-cafe-detail__hours th, .admin-cafe-detail__hours td { padding: 10px 16px; text-align: left; }
+.admin-cafe-detail__hours thead th { background: var(--milk); color: var(--mocha); font-weight: 500; }
+.admin-cafe-detail__hours :is(th, td):last-child { text-align: right; }
+.admin-cafe-detail__day { display: inline-block; padding: 4px 8px; border-radius: 4px; background: var(--milk); font-weight: 500; }
+.admin-cafe-detail__day--closed { background: #FBE8E8; color: var(--error); }
+.admin-cafe-detail__day--unknown { color: var(--mocha); }
+.admin-cafe-detail__columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+.admin-cafe-detail__group { display: grid; align-content: start; gap: 8px; padding: 16px; border-radius: 8px; background: var(--milk); }
+.admin-cafe-detail__group h3 { font-size: 12px; font-weight: 600; }
+.admin-cafe-detail__group dl { display: grid; gap: 8px; margin: 0; }
+.admin-cafe-detail__group .admin-cafe-detail__field { flex-direction: row; justify-content: space-between; align-items: center; padding: 12px; background: var(--white); }
+.admin-cafe-detail__group .admin-cafe-detail__field dd { font-size: 12px; text-align: right; }
+.admin-cafe-detail__group .admin-cafe-detail__tag { background: var(--espresso); color: var(--white); }
+.admin-cafe-detail__gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.admin-cafe-detail__image-group h3 { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.admin-cafe-detail__image-group h3 small { color: var(--mocha); font-weight: 400; }
+.admin-cafe-detail__main-image { max-width: none; }
+.admin-cafe-detail__image-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-cafe-detail__image-grid .admin-cafe-detail__image-thumbnail { aspect-ratio: 16 / 9; }
+.admin-cafe-detail__actions { padding: 0; border: 0; background: none; }
+.admin-cafe-detail__actions > .admin-cafe-button--danger { border-color: var(--foam); background: var(--white); color: var(--error); }
+.admin-cafe-detail__actions > .admin-cafe-button--danger:hover:not(:disabled) { background: #FBE8E8; }
+
+@media (max-width: 900px) {
+  .admin-cafe-filter__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-cafe-seat__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-cafe-facility, .admin-cafe-detail__gallery, .admin-cafe-detail__fields--system,
+  .admin-cafe-form__section fieldset.admin-cafe-form__fieldset:has(.admin-cafe-image__group) { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .admin-cafe-filter__fields, .admin-cafe-detail__split { grid-template-columns: 1fr; }
+  .admin-cafe-form__back { position: static; align-self: flex-end; }
+  .admin-cafe-pagination { grid-template-columns: 1fr; justify-items: center; }
+  .admin-cafe-pagination__navigation, .admin-cafe-pagination__size { grid-column: 1; grid-row: auto; }
+}

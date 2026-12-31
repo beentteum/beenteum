@@ -74,7 +74,7 @@ export default function CafeSummaryCards({
                   </strong>
 
                   <span className="admin-cafe-summary__unit">
-                    개
+                    건
                   </span>
                 </>
               )}

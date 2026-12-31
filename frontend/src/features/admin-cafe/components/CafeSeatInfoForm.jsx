@@ -148,16 +148,14 @@ export default function CafeSeatInfoForm({
           좌석 정보
         </h2>
 
-        <p>
-          카페의 전체 좌석 수와
-          좌석 유형별 구성 정보를 입력해 주세요.
-        </p>
+        <p>매장 내 좌석 구성 및 배치 정보를 입력합니다.</p>
       </header>
 
       <fieldset
         className="admin-cafe-form__fieldset"
         disabled={isSubmitting}
       >
+        <div className="admin-cafe-seat__row">
         {/* 전체 좌석 수 */}
         <div className="admin-cafe-form__field">
           <label htmlFor="admin-cafe-seat-count">
@@ -174,7 +172,7 @@ export default function CafeSeatInfoForm({
               step="1"
               value={form.seatCount ?? ''}
               onChange={handleSeatCountChange}
-              placeholder="전체 좌석 수 입력"
+              placeholder="예: 40"
               aria-invalid={Boolean(
                 errors.seatCount,
               )}
@@ -194,16 +192,6 @@ export default function CafeSeatInfoForm({
           />
         </div>
 
-        {/* 좌석 유형별 구성 */}
-        <div className="admin-cafe-seat__composition">
-          <h3>좌석 구성</h3>
-
-          <p className="admin-cafe-form__help">
-            각 유형에 속하는 실제 좌석 수를
-            입력해 주세요.
-          </p>
-
-          <div className="admin-cafe-form__grid">
             {SEAT_OPTIONS.map(
               ({ key, label }) => {
                 const fieldId =
@@ -234,7 +222,7 @@ export default function CafeSeatInfoForm({
                         value={
                           seatComposition[key] ?? ''
                         }
-                        placeholder="좌석 수 입력"
+                        placeholder="예: 10"
                         aria-invalid={Boolean(error)}
                         aria-describedby={
                           error
@@ -260,112 +248,13 @@ export default function CafeSeatInfoForm({
                 )
               },
             )}
-          </div>
         </div>
 
-        {/* 좌석 구성 합계 및 비율 */}
         <div className="admin-cafe-seat__summary">
-          <div className="admin-cafe-seat__summary-header">
-            <span>
-              입력된 좌석 구성 합계
-            </span>
-
-            <strong>
-              {compositionTotal === null
-                ? '-'
-                : `${compositionTotal.toLocaleString('ko-KR')}석`}
-            </strong>
-          </div>
-
-          {/* 좌석 구성 비율 그래프 */}
-          {canCalculate &&
-            compositionTotal !== null &&
-            compositionTotal > 0 && (
-              <>
-                <div
-                  className="admin-cafe-seat__chart"
-                  aria-label="입력된 좌석 구성 비율"
-                >
-                  {SEAT_OPTIONS.map(
-                    ({ key, label }, index) => {
-                      const count = Number(
-                        seatComposition[key] || 0,
-                      )
-
-                      if (count === 0) {
-                        return null
-                      }
-
-                      const percentage =
-                        (count / compositionTotal) *
-                        100
-
-                      return (
-                        <div
-                          key={key}
-                          className={
-                            'admin-cafe-seat__chart-segment ' +
-                            `admin-cafe-seat__chart-segment--${index + 1}`
-                          }
-                          style={{
-                            width: `${percentage}%`,
-                          }}
-                          title={
-                            `${label}: ${count}석 ` +
-                            `(${percentage.toFixed(1)}%)`
-                          }
-                        />
-                      )
-                    },
-                  )}
-                </div>
-
-                {/* 좌석 구성 범례 */}
-                <div className="admin-cafe-seat__legend">
-                  {SEAT_OPTIONS.map(
-                    ({ key, label }, index) => {
-                      const value =
-                        seatComposition[key]
-
-                      const hasValue =
-                        value != null &&
-                        value !== ''
-
-                      const percentage = hasValue
-                        ? (
-                            Number(value) /
-                            compositionTotal *
-                            100
-                          ).toFixed(1)
-                        : null
-
-                      return (
-                        <div
-                          key={key}
-                          className="admin-cafe-seat__legend-item"
-                        >
-                          <span
-                            className={
-                              'admin-cafe-seat__legend-dot ' +
-                              `admin-cafe-seat__chart-segment--${index + 1}`
-                            }
-                            aria-hidden="true"
-                          />
-
-                          <span>{label}</span>
-
-                          <span>
-                            {percentage === null
-                              ? '미확인'
-                              : `${percentage}%`}
-                          </span>
-                        </div>
-                      )
-                    },
-                  )}
-                </div>
-              </>
-            )}
+          <span>
+            구성 합계{' '}
+            <strong>{compositionTotal === null ? '-' : `${compositionTotal.toLocaleString('ko-KR')}석`}</strong>
+          </span>
 
           {/* 좌석 구성 합계 적용 */}
           <button
@@ -374,16 +263,8 @@ export default function CafeSeatInfoForm({
             disabled={!canApplyTotal}
             onClick={handleApplyTotal}
           >
-            좌석 구성 합계를 전체 좌석 수에 적용
+            합계를 전체 좌석 수에 적용
           </button>
-
-          {!hasCompleteComposition && (
-            <p className="admin-cafe-form__help">
-              모든 좌석 유형의 수량을 입력하면
-              합계를 전체 좌석 수에 적용할 수 있습니다.
-              해당 유형의 좌석이 없다면 0을 입력해 주세요.
-            </p>
-          )}
 
           {/* 좌석 구성 일치 여부 */}
           {remainingSeats !== null &&
@@ -414,19 +295,6 @@ export default function CafeSeatInfoForm({
           />
         </div>
 
-        {/* 입력 기준 안내 */}
-        <div className="admin-cafe-seat__notice">
-          <p className="admin-cafe-form__help">
-            좌석 수는 테이블 개수가 아닌
-            실제 이용 가능한 인원수를 기준으로
-            입력해 주세요.
-          </p>
-
-          <p className="admin-cafe-form__help">
-            확인되지 않은 좌석 정보는
-            비워 둘 수 있습니다.
-          </p>
-        </div>
       </fieldset>
     </section>
   )
